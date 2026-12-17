@@ -1,4 +1,4 @@
-/notebooks/images
 /data/
 /.venv/
 /model/__pycache__/
+.env

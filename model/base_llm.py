@@ -3,6 +3,7 @@ import time
 import tiktoken
 import torch
 import torch.nn as nn
+from tqdm.auto import tqdm
 
 
 # Attention mechanism
@@ -163,7 +164,7 @@ class BaseLLM(nn.Module):
 def generate_text_sample(model, token_ids, max_new_tokens, context_size):
     model.eval()  # disable dropout
     # token_ids holds the prompt: (batch_size, num_tokens). It grows by one each step.
-    for _ in range(max_new_tokens):
+    for _ in tqdm(range(max_new_tokens), desc="Generating"):
 
         # The model can only read context_size tokens, so keep the most recent ones
         context_ids = token_ids[:, -context_size:]

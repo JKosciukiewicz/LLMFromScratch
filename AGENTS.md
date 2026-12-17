@@ -1,0 +1,49 @@
+# Agent guidelines
+
+Read this before doing any work in this repo, and follow it.
+
+## After every change
+
+Check whether [README.md](README.md) needs an update, and make it in the same change. It needs one when you:
+
+- add, rename, remove or repurpose a notebook
+- borrow code, figures or ideas from a new source
+- change how the project is set up or run
+- change a notebook's title (the README lists notebooks by their full titles)
+
+## Writing
+
+Applies to notebook text, the README and other prose.
+
+- The reader is a software engineer with basic ML knowledge.
+- Keep the language relaxed and the explanations clear and easy to follow.
+- Use the humanizer skill if you have it (`/humanizer:humanizer` in Claude Code). Without it, write plain sentences and avoid filler, hype, "not X but Y" contrasts, forced groups of three, decorative bold and em dashes.
+
+## Notebook structure
+
+Use markdown heading levels as below, so sections collapse.
+
+- The first cell is markdown: the numbered title, then the introduction. The number matches the filename.
+
+  ```markdown
+  # 05 - Improving attention mechanism efficiency
+  ## Introduction
+  ```
+
+- The first code cell comes right after it and holds all imports, seeds and other setup. Don't import or seed in later cells. Use one `torch.manual_seed(...)` per notebook.
+- Topic sections are numbered: `## 1. Title`, `## 2. Title`, then `### 1.1 Title` and `#### 1.1.1 Title`.
+- `## Summary` comes last.
+- Keep the introduction and summary short.
+
+## Notebook code
+
+- Every notebook has to run both locally and in Google Colab.
+- If a notebook needs files from this repo or data, add the Colab setup to the first code cell, as in [notebooks/02_base_llm_eval.ipynb](notebooks/02_base_llm_eval.ipynb). The repo is private, so read the token from the Colab secret `GITHUB_TOKEN` and never write it in a file.
+- `data/` and `notebooks/images/` are gitignored. Download any data in the setup, and remember that local images don't show in Colab or on GitHub.
+- Pick the device in this order: cuda, mps, cpu.
+- Add a `tqdm` progress bar (`from tqdm.auto import tqdm`) to slow loops that show no progress. Leave the existing dataset and dataloader output as it is.
+- Don't run training. We run it ourselves.
+
+## Credit
+
+Credit borrowed figures next to the figure, with a link, and list the source in the README.

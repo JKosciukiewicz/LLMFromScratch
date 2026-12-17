@@ -1053,6 +1053,7 @@ dependencies = [
     { name = "polars" },
     { name = "tiktoken" },
     { name = "torch" },
+    { name = "tqdm" },
 ]
 
 [package.metadata]
@@ -1064,6 +1065,7 @@ requires-dist = [
     { name = "polars", specifier = ">=2.2.0" },
     { name = "tiktoken", specifier = ">=0.14.0" },
     { name = "torch", specifier = ">=2.15.0" },
+    { name = "tqdm", specifier = ">=4.70.1" },
 ]
 
 [[package]]

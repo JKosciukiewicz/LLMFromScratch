@@ -1,0 +1,21 @@
+# LLM from scratch
+
+Notebooks where we build a small GPT-style language model step by step and explain how each part works. They're written for software engineers with some basic ML knowledge.
+
+| Notebook | What's in it |
+|---|---|
+| [00 - Word embedding and tokenization](notebooks/00_word_embedding.ipynb) | Turning text into tokens and vectors, and encoding word positions |
+| [01 - Attention](notebooks/01_attention.ipynb) | From simple self-attention to causal and multi-head attention |
+| [02 - Base LLM inference](notebooks/02_base_llm_eval.ipynb) | Loading the model and generating text with it |
+| [03 - Base LLM pretraining](notebooks/03_base_llm_pretraining.ipynb) | Training the model on a slice of Wikipedia |
+| [04 - Sampling strategies](notebooks/04_sampling_strategy.ipynb) | Greedy, temperature, top-k, top-p and min-p |
+| [05 - Improving attention mechanism efficiency](notebooks/05_improving_attention.ipynb) | KV cache and other ways to make attention cheaper |
+
+Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md).
+
+## Sources
+
+- Raschka, Sebastian. [*Build a Large Language Model (From Scratch)*](https://www.manning.com/books/build-a-large-language-model-from-scratch). Manning, 2024. ISBN 978-1633437166.
+- [rasbt/LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch), the code repository for the book (Apache 2.0).
+
+Notebook 00 is based on chapter 2, with extra material on position embeddings, and notebook 01 on chapter 3. The attention figures in notebook 05 are by Sebastian Raschka and come from the repository's [chapter 4 bonus material](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04).

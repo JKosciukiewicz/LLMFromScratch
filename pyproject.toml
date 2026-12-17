@@ -10,4 +10,5 @@ dependencies = [
     "polars>=2.2.0",
     "tiktoken>=0.14.0",
     "torch>=2.15.0",
+    "tqdm>=4.70.1",
 ]
