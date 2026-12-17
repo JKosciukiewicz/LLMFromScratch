@@ -9,13 +9,13 @@ Notebooks where we build a small GPT-style language model step by step and expla
 | [02 - Base LLM inference](notebooks/02_base_llm_eval.ipynb) | Loading the model and generating text with it |
 | [03 - Base LLM pretraining](notebooks/03_base_llm_pretraining.ipynb) | Training the model on a slice of Wikipedia |
 | [04 - Sampling strategies](notebooks/04_sampling_strategy.ipynb) | Greedy, temperature, top-k, top-p and min-p |
-| [05 - Improving attention mechanism efficiency](notebooks/05_improving_attention.ipynb) | KV cache and other ways to make attention cheaper |
+| [05 - Improving attention mechanism efficiency](notebooks/05_improving_attention.ipynb) | KV cache, grouped-query, sliding window, sparse and compressed sparse attention |
 
-Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md).
+Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md). To be taught a topic step by step, ask your coding agent to "explain me" something (the [explain-me skill](.agents/skills/explain-me/SKILL.md)).
 
 ## Sources
 
 - Raschka, Sebastian. [*Build a Large Language Model (From Scratch)*](https://www.manning.com/books/build-a-large-language-model-from-scratch). Manning, 2024. ISBN 978-1633437166.
 - [rasbt/LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch), the code repository for the book (Apache 2.0).
 
-Notebook 00 is based on chapter 2, with extra material on position embeddings, and notebook 01 on chapter 3. The attention figures in notebook 05 are by Sebastian Raschka and come from the repository's [chapter 4 bonus material](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04).
+Notebook 00 is based on chapter 2, with extra material on position embeddings, and notebook 01 on chapter 3. The attention figures in notebook 05 are by Sebastian Raschka. They come from the repository's [chapter 4 bonus material](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04) and, for compressed attention, his [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/csa-hca/).
