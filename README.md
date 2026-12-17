@@ -10,6 +10,8 @@ Notebooks where we build a small GPT-style language model step by step and expla
 | [03 - Base LLM pretraining](notebooks/03_base_llm_pretraining.ipynb) | Training the model on a slice of Wikipedia |
 | [04 - Sampling strategies](notebooks/04_sampling_strategy.ipynb) | Greedy, temperature, top-k, top-p and min-p |
 | [05 - Improving attention mechanism efficiency](notebooks/05_improving_attention.ipynb) | KV cache, grouped-query, sliding window, sparse and compressed sparse attention |
+| [06 - Improved LLM inference](notebooks/06_improved_llm_eval.ipynb) | Generating text with the improved model: KV cache, fused attention and RoPE |
+| [07 - Improved LLM pretraining](notebooks/07_improved_llm_pretraining.ipynb) | Training the improved model on the same slice of Wikipedia |
 
 Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md). To be taught a topic step by step, ask your coding agent to "explain me" something (the [explain-me skill](.agents/skills/explain-me/SKILL.md)).
 
