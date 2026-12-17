@@ -98,7 +98,8 @@ class MultiHeadAttention(nn.Module):
     def apply_rope(self, x, start):    # ADDED
         """Rotate x (batch_size, num_heads, num_tokens, head_dim), whose first token is at position start."""
         end = start + x.shape[2]
-        cos, sin = self.rope_cos[start:end], self.rope_sin[start:end]
+        cos = self.rope_cos[start:end].to(x.dtype)
+        sin = self.rope_sin[start:end].to(x.dtype)
         first, second = x[..., :self.rotated_dim:2], x[..., 1:self.rotated_dim:2]    # the two halves of each pair
         rotated = torch.stack((first * cos - second * sin, first * sin + second * cos), dim=-1).flatten(-2)
         return torch.cat((rotated, x[..., self.rotated_dim:]), dim=-1)    # plus the leftover number, if any
