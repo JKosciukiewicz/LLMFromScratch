@@ -25,6 +25,10 @@ RoPE (rotary position embedding, explained in notebook 00)
 - New tokens are rotated by their position after the cached ones, and the cache stores rotated keys.
 - With an odd head_dim (765 / 5 = 153 in notebook 03), the last number of each head isn't rotated.
 
+Sampling (notebook 04 explains it)
+- generate_text_sample samples with temperature and top-k instead of always taking the top token,
+  which made this small model loop. temperature=0 gives the old greedy behaviour.
+
 Other
 - transformer_blocks is a ModuleList instead of Sequential, so that use_cache can be passed in.
 
@@ -244,8 +248,21 @@ class BaseLLM(nn.Module):
         return logits
 
 
-# Writes text one token at a time, always picking the most likely next token
-def generate_text_sample(model, token_ids, max_new_tokens, context_size):
+def sample_next_token(logits, temperature=0.8, top_k=50):    # ADDED
+    """Pick the next token from logits of shape (batch_size, vocab_size). Returns (batch_size, 1).
+
+    Only the top_k highest scores can be picked. A lower temperature favours the best of them more,
+    and temperature=0 always takes the top one (greedy decoding).
+    """
+    if temperature == 0:
+        return torch.argmax(logits, dim=-1, keepdim=True)
+    values, positions = torch.topk(logits.float() / temperature, top_k)
+    choice = torch.multinomial(torch.softmax(values, dim=-1), num_samples=1)    # which of the top_k
+    return positions.gather(-1, choice)                                        # its token ID
+
+
+# Writes text one token at a time, sampling each next token
+def generate_text_sample(model, token_ids, max_new_tokens, context_size, temperature=0.8, top_k=50):
     model.eval()  # disable dropout
     model.reset_cache()    # ADDED
     # token_ids holds the prompt: (batch_size, num_tokens). It grows by one each step.
@@ -261,8 +278,7 @@ def generate_text_sample(model, token_ids, max_new_tokens, context_size):
         # (batch_size, num_tokens, vocab_size) -> (batch_size, vocab_size)
         next_token_logits = logits[:, -1, :]
 
-        # Pick the token with the highest score
-        next_token_id = torch.argmax(next_token_logits, dim=-1, keepdim=True)  # (batch_size, 1)
+        next_token_id = sample_next_token(next_token_logits, temperature, top_k)  # CHANGED (batch_size, 1)
 
         # Add it to the text and go again
         token_ids = torch.cat((token_ids, next_token_id), dim=1)
