@@ -14,6 +14,8 @@ Notebooks where we build a small GPT-style language model step by step and expla
 | [07 - Improved LLM pretraining](notebooks/07_improved_llm_pretraining.ipynb) | Training the improved model on the same slice of Wikipedia |
 | [08 - Pretraining on Project Gutenberg books](notebooks/08_gutenberg_pretraining.ipynb) | Training a bigger version on thousands of books, on a Colab L4 GPU |
 | [09 - Gutenberg LLM inference](notebooks/09_gutenberg_eval.ipynb) | Next-token guesses and text from the model trained on those books |
+| [10 - Improving LLM architecture](notebooks/10_improving_architecture.ipynb) | RMSNorm, SwiGLU and QK-norm, the parts recent LLMs changed |
+| [11 - Multi-head latent attention](notebooks/11_multi_head_latent_attention.ipynb) | Caching a small latent instead of the keys and values, with a memory comparison and decoupled RoPE |
 
 Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md). To be taught a topic step by step, ask your coding agent to "explain me" something (the [explain-me skill](.agents/skills/explain-me/SKILL.md)).
 
@@ -21,8 +23,11 @@ Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md).
 
 - Raschka, Sebastian. [*Build a Large Language Model (From Scratch)*](https://www.manning.com/books/build-a-large-language-model-from-scratch). Manning, 2024. ISBN 978-1633437166.
 - [rasbt/LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch), the code repository for the book (Apache 2.0).
+- Shazeer, Noam. [*GLU Variants Improve Transformer*](https://arxiv.org/abs/2002.05202). 2020. The SwiGLU feed forward block in notebook 10.
+- Raschka, Sebastian. [MLA chapter of LLMs-from-scratch](https://sebastianraschka.com/llms-from-scratch/ch04/05_mla/), the explanation and KV-cache figure in notebook 11.
+- [Multi-head Latent Attention](https://planetbanatt.net/articles/mla.html), an article on planetbanatt.net with small experiments, used for the text and numbers in notebook 11. Its KV-cache figure comes from NVIDIA's blog post [Mastering LLM Techniques: Inference Optimization](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/).
 - [sedthh/gutenberg_english](https://huggingface.co/datasets/sedthh/gutenberg_english), the Project Gutenberg books used to train the model in notebook 08.
 - [Project Gutenberg](https://www.gutenberg.org), where those books come from.
 - [manu/project_gutenberg](https://huggingface.co/datasets/manu/project_gutenberg), a Project Gutenberg dataset on Hugging Face.
 
-Notebook 00 is based on chapter 2, with extra material on position embeddings, and notebook 01 on chapter 3. The attention figures in notebook 05 are by Sebastian Raschka. They come from the repository's [chapter 4 bonus material](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04) and, for compressed attention, his [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/csa-hca/).
+Notebook 00 is based on chapter 2, with extra material on position embeddings, and notebook 01 on chapter 3. The attention figures in notebook 05 and the KV-cache memory figure in notebook 11 are by Sebastian Raschka. They come from the repository's [chapter 4 bonus material](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04) and, for compressed attention, his [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/csa-hca/).

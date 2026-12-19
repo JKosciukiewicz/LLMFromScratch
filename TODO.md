@@ -1,0 +1,49 @@
+# TODO
+
+The aim is a portfolio project that shows LLM knowledge up to the current frontier models (Qwen4, DeepSeek V4, Mistral 5 and similar). Ordered roughly in the sequence I'd build them. Each item is one notebook unless noted.
+
+## 1. Modern architecture basics
+
+- [x] RMSNorm, SwiGLU and QK-norm (swap LayerNorm and GELU, compare against the current model)
+- [x] Multi-head latent attention (MLA), a follow-up to notebook 05 (notebook 11)
+
+## 2. Frontier architecture
+
+What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check the model cards and tech reports before writing each one. Notebooks in this order:
+
+- [ ] Mixture of experts: router, top-k routed experts plus a shared expert, load balancing (Qwen4-35B-A3B uses 8 of 256 experts plus one shared, Mistral 5 uses 10 of 512 plus one shared)
+- [ ] Latent and shortcut MoE: run the routed experts in a smaller latent dimension (Nemotron), and feed the router and routed experts the block input before attention so they run in parallel with it (Mistral 5)
+- [ ] Linear attention: Gated DeltaNet (Qwen4), then Gated DeltaProduct (Mistral 5), which updates the memory several times per token. Build it up from plain linear attention, the delta rule and gating
+- [ ] Hybrid stack and memory: mix linear and softmax attention layers (about 3 to 1 in Qwen4, 4 to 1 in Mistral 5 Nano) and plot KV-cache memory against context length for pure softmax, pure linear and the hybrid
+- [ ] MQA with a sparse indexer: one KV head for all query heads, and a DeepSeek-style indexer that picks the positions to attend to (check how much notebook 05 already covers first)
+- [ ] Multi-token prediction
+- [ ] Manifold-constrained hyper-connections (mHC), as in DeepSeek V4
+- [ ] N-gram embeddings (per-layer n-gram embedding parameters in Qwen4-35B-A3B)
+- [ ] Looped LLM (one block reused for several passes)
+- [ ] Put it together: one small model with the best of the above, trained and compared against the base model
+
+## 3. Training and evaluation basics
+
+- [ ] Training loop done right: LR warmup and cosine decay, gradient accumulation, gradient clipping, mixed precision, `torch.compile` (check what notebooks 03 and 07 already do)
+- [ ] Evaluation: perplexity on a held-out set plus a small benchmark (the eval notebooks are qualitative so far)
+- [ ] Tokenizer from scratch (BPE), since notebook 00 uses tiktoken
+
+## 4. After pretraining
+
+- [ ] Instruction fine-tuning (SFT): chat template, loss masking on the prompt, small dataset
+- [ ] LoRA and QLoRA
+- [ ] Preference tuning (DPO)
+- [ ] Reasoning (GRPO-style training on top of the SFT model)
+
+## 5. Engineering
+
+- [ ] Memory and FLOPs counting, activation checkpointing
+- [ ] Parameter deactivation and offloading
+- [ ] Quantization: simulate block-scaled 4-bit weights (MXFP4, as in the Mistral 5 experts) and show the memory saving against the quality loss
+- [ ] Scaling-law style runs (small models at a few sizes)
+
+## 6. Portfolio polish
+
+- [ ] README with a short "what this covers" map from each notebook to the real model feature it mirrors
+- [ ] One results table comparing the models from the notebooks (params, active params, perplexity, tokens/s, memory)
+- [ ] Trained weights and a generation demo people can try without training anything

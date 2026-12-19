@@ -1,6 +1,12 @@
 # Agent guidelines
 
-Read this before doing any work in this repo, and follow it.
+Always Read this before doing ANY work in this repo, and follow it.
+
+## What we're building
+
+A portfolio project that shows LLM knowledge up to the current frontier models. [TODO.md](TODO.md) lists what to build and in what order. Take the next unchecked item unless told otherwise, and tick it when the notebook is done.
+
+By default, work with the user in teaching mode: follow the [explain-me skill](.agents/skills/explain-me/SKILL.md). The user writes the notebook code and you guide and check it. Edit notebook files only when asked.
 
 ## After every change
 
@@ -17,7 +23,7 @@ Applies to notebook text, the README and other prose.
 
 - The reader is a software engineer with basic ML knowledge.
 - Keep the language relaxed and the explanations clear and easy to follow.
-- Use the humanizer skill if you have it (`/humanizer:humanizer` in Claude Code). Without it, write plain sentences and avoid filler, hype, "not X but Y" contrasts, forced groups of three, decorative bold and em dashes.
+- Always run the humanizer skill (`/humanizer:humanizer` in Claude Code) on any description, explanation or other prose you write, before you hand it over. Without the skill, write plain sentences and avoid filler, hype, "not X but Y" contrasts, forced groups of three, decorative bold and em dashes.
 
 ## Notebook structure
 
@@ -34,6 +40,7 @@ Use markdown heading levels as below, so sections collapse.
 - Topic sections are numbered: `## 1. Title`, `## 2. Title`, then `### 1.1 Title` and `#### 1.1.1 Title`.
 - `## Summary` comes last.
 - Keep the introduction and summary short.
+- End the summary on its last point. Don't point to the next notebook or topic.
 
 ## Notebook code
 
