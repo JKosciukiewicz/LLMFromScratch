@@ -16,6 +16,7 @@ Notebooks where we build a small GPT-style language model step by step and expla
 | [09 - Gutenberg LLM inference](notebooks/09_gutenberg_eval.ipynb) | Next-token guesses and text from the model trained on those books |
 | [10 - Improving LLM architecture](notebooks/10_improving_architecture.ipynb) | RMSNorm, SwiGLU and QK-norm, the parts recent LLMs changed |
 | [11 - Multi-head latent attention](notebooks/11_multi_head_latent_attention.ipynb) | Caching a small latent instead of the keys and values, with a memory comparison and decoupled RoPE |
+| [12 - Mixture of experts](notebooks/12_mixture_of_experts.ipynb) | A router, experts, a shared expert and a load balancing loss, plugged into the transformer block |
 
 Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md). To be taught a topic step by step, ask your coding agent to "explain me" something (the [explain-me skill](.agents/skills/explain-me/SKILL.md)).
 
@@ -26,8 +27,13 @@ Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md).
 - Shazeer, Noam. [*GLU Variants Improve Transformer*](https://arxiv.org/abs/2002.05202). 2020. The SwiGLU feed forward block in notebook 10.
 - Raschka, Sebastian. [MLA chapter of LLMs-from-scratch](https://sebastianraschka.com/llms-from-scratch/ch04/05_mla/), the explanation and KV-cache figure in notebook 11.
 - [Multi-head Latent Attention](https://planetbanatt.net/articles/mla.html), an article on planetbanatt.net with small experiments, used for the text and numbers in notebook 11. Its KV-cache figure comes from NVIDIA's blog post [Mastering LLM Techniques: Inference Optimization](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/).
+- Hugging Face. [Mixture of Experts Explained](https://huggingface.co/blog/moe), the explanation and figures in notebook 12. The figures come from the Outrageously Large Neural Networks, GShard, Switch Transformers and ST-MoE papers.
+- Fedus, Zoph and Shazeer. [*Switch Transformers*](https://arxiv.org/abs/2101.03961). 2021. The load balancing loss in notebook 12.
+- Dai et al. [*DeepSeekMoE*](https://arxiv.org/abs/2401.06066). 2024. The shared expert in notebook 12.
+- Liu et al. [*MoLAE: Mixture of Latent Experts for Parameter-Efficient Language Models*](https://arxiv.org/abs/2503.23100). 2025. The latent MoE figure in notebook 12.
+- NVIDIA. [*Nemotron 3 Super*](https://arxiv.org/abs/2604.12374). 2026. The explanation of latent MoE in notebook 12.
 - [sedthh/gutenberg_english](https://huggingface.co/datasets/sedthh/gutenberg_english), the Project Gutenberg books used to train the model in notebook 08.
 - [Project Gutenberg](https://www.gutenberg.org), where those books come from.
 - [manu/project_gutenberg](https://huggingface.co/datasets/manu/project_gutenberg), a Project Gutenberg dataset on Hugging Face.
 
-Notebook 00 is based on chapter 2, with extra material on position embeddings, and notebook 01 on chapter 3. The attention figures in notebook 05 and the KV-cache memory figure in notebook 11 are by Sebastian Raschka. They come from the repository's [chapter 4 bonus material](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04) and, for compressed attention, his [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/csa-hca/).
+Notebook 00 is based on chapter 2, with extra material on position embeddings, and notebook 01 on chapter 3. The attention figures in notebook 05 and the KV-cache memory figure in notebook 11 are by Sebastian Raschka. They come from the repository's [chapter 4 bonus material](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04) and, for compressed attention, his [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/csa-hca/). The figures in notebook 12 are from the Hugging Face blog post [Mixture of Experts Explained](https://huggingface.co/blog/moe), which takes them from the papers named above. The latent MoE figure in notebook 12 is from the MoLAE paper.

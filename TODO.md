@@ -11,7 +11,7 @@ The aim is a portfolio project that shows LLM knowledge up to the current fronti
 
 What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check the model cards and tech reports before writing each one. Notebooks in this order:
 
-- [ ] Mixture of experts: router, top-k routed experts plus a shared expert, load balancing (Qwen4-35B-A3B uses 8 of 256 experts plus one shared, Mistral 5 uses 10 of 512 plus one shared)
+- [x] Mixture of experts (notebook 12): router, top-k routed experts plus a shared expert, load balancing (Qwen4-35B-A3B uses 8 of 256 experts plus one shared, Mistral 5 uses 10 of 512 plus one shared)
 - [ ] Latent and shortcut MoE: run the routed experts in a smaller latent dimension (Nemotron), and feed the router and routed experts the block input before attention so they run in parallel with it (Mistral 5)
 - [ ] Linear attention: Gated DeltaNet (Qwen4), then Gated DeltaProduct (Mistral 5), which updates the memory several times per token. Build it up from plain linear attention, the delta rule and gating
 - [ ] Hybrid stack and memory: mix linear and softmax attention layers (about 3 to 1 in Qwen4, 4 to 1 in Mistral 5 Nano) and plot KV-cache memory against context length for pure softmax, pure linear and the hybrid
