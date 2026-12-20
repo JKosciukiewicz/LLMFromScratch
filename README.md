@@ -16,7 +16,7 @@ Notebooks where we build a small GPT-style language model step by step and expla
 | [09 - Gutenberg LLM inference](notebooks/09_gutenberg_eval.ipynb) | Next-token guesses and text from the model trained on those books |
 | [10 - Improving LLM architecture](notebooks/10_improving_architecture.ipynb) | RMSNorm, SwiGLU and QK-norm, the parts recent LLMs changed |
 | [11 - Multi-head latent attention](notebooks/11_multi_head_latent_attention.ipynb) | Caching a small latent instead of the keys and values, with a memory comparison and decoupled RoPE |
-| [12 - Mixture of experts](notebooks/12_mixture_of_experts.ipynb) | A router, experts, a shared expert and a load balancing loss, plugged into the transformer block |
+| [12 - Mixture of experts](notebooks/12_mixture_of_experts.ipynb) | A router, experts, a shared expert and a load balancing loss, plugged into the transformer block, then a latent version whose routed experts work in a smaller space, and a shortcut block where the router and routed experts read the input before attention |
 
 Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md). To be taught a topic step by step, ask your coding agent to "explain me" something (the [explain-me skill](.agents/skills/explain-me/SKILL.md)).
 
@@ -30,6 +30,7 @@ Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md).
 - Hugging Face. [Mixture of Experts Explained](https://huggingface.co/blog/moe), the explanation and figures in notebook 12. The figures come from the Outrageously Large Neural Networks, GShard, Switch Transformers and ST-MoE papers.
 - Fedus, Zoph and Shazeer. [*Switch Transformers*](https://arxiv.org/abs/2101.03961). 2021. The load balancing loss in notebook 12.
 - Dai et al. [*DeepSeekMoE*](https://arxiv.org/abs/2401.06066). 2024. The shared expert in notebook 12.
+- Raschka, Sebastian. [Mistral 5 Architecture Notes](https://sebastianraschka.com/blog/2026/mistral-5-architecture-notes.html). 2026. The shortcut MoE wiring in notebook 12.
 - Liu et al. [*MoLAE: Mixture of Latent Experts for Parameter-Efficient Language Models*](https://arxiv.org/abs/2503.23100). 2025. The latent MoE figure in notebook 12.
 - NVIDIA. [*Nemotron 3 Super*](https://arxiv.org/abs/2604.12374). 2026. The explanation of latent MoE in notebook 12.
 - [sedthh/gutenberg_english](https://huggingface.co/datasets/sedthh/gutenberg_english), the Project Gutenberg books used to train the model in notebook 08.

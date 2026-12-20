@@ -14,3 +14,4 @@ Local backup of the images that the notebooks load from other sites. The noteboo
 - 12_03_switch_layer.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/03_switch_layer.png
 - 12_05_experts_learning.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/05_experts_learning.png
 - 12_02_moe_block.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/02_moe_block.png
+- 12_molae.png: https://arxiv.org/html/2503.23100v2/imgs/molae.png (the MoLAE figure in notebook 12. notebooks/images/latent_moe.png is a second local copy of the same figure.)
