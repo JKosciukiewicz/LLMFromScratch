@@ -31,6 +31,8 @@ Sampling (notebook 04 explains it)
 
 Other
 - transformer_blocks is a ModuleList instead of Sequential, so that use_cache can be passed in.
+- BaseLLM.forward(return_hidden=True) also returns the vectors that go into the output head.
+  Multi-token prediction (notebook 14) needs them.
 
 The model has no position_embedding.weight, so a base_llm checkpoint doesn't load as it is and
 this model has to be trained from scratch.
@@ -234,7 +236,7 @@ class BaseLLM(nn.Module):
         for block in self.transformer_blocks:
             block.attention.reset_cache()
 
-    def forward(self, token_ids, use_cache=False):    # CHANGED -> use_cache argument
+    def forward(self, token_ids, use_cache=False, return_hidden=False):    # CHANGED -> use_cache, return_hidden
         # token_ids: (batch_size, num_tokens)
         # CHANGED -> only what each token is. Where it is gets added by RoPE in every block.
         embeddings = self.token_embedding(token_ids)
@@ -245,6 +247,8 @@ class BaseLLM(nn.Module):
 
         # Raw scores, called logits: (batch_size, num_tokens, vocab_size)
         logits = self.output_head(embeddings)
+        if return_hidden:    # ADDED -> also return the vectors before the output head, (batch_size, num_tokens, embedding_dim)
+            return logits, embeddings
         return logits
 
 

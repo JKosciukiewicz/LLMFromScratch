@@ -16,7 +16,7 @@ What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check
 - [x] Linear attention (notebook 13): Gated DeltaNet (Qwen4), then Gated DeltaProduct (Mistral 5), which updates the memory several times per token. Build it up from plain linear attention, the delta rule and gating
 - [x] Hybrid stack and memory (notebook 13): mix linear and softmax attention layers (about 3 to 1 in Qwen4, 4 to 1 in Mistral 5 Nano) and plot KV-cache memory against context length for pure softmax, pure linear and the hybrid
 - [x] MQA with a sparse indexer (added to notebook 05 as sections 2.1 and 3.3): one KV head for all query heads, and a DeepSeek-style indexer that picks the positions to attend to (check how much notebook 05 already covers first)
-- [ ] Multi-token prediction
+- [x] Multi-token prediction (notebook 14): parallel heads (Meta) and sequential modules (DeepSeek-V3), trained on a frozen model, plus speculative decoding with an acceptance rate
 - [ ] Manifold-constrained hyper-connections (mHC), as in DeepSeek V4
 - [ ] N-gram embeddings (per-layer n-gram embedding parameters in Qwen4-35B-A3B)
 - [ ] Looped LLM (one block reused for several passes)

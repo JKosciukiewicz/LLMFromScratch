@@ -17,3 +17,6 @@ Local backup of the images that the notebooks load from other sites. The noteboo
 - 12_molae.png: https://arxiv.org/html/2503.23100v2/imgs/molae.png (the MoLAE figure in notebook 12. notebooks/images/latent_moe.png is a second local copy of the same figure.)
 - 13_gated-deltaproduct.webp: https://sebastianraschka.com/images/blog/2026/mistral-5-architecture-notes/gated-deltaproduct.webp
 - 13_gated-deltanet-memory.webp: https://sebastianraschka.com/images/books/llms-from-scratch/ch04-concepts/gated-deltanet-memory.webp
+- 14_mtp_overview.png: https://arxiv.org/html/2404.19737v1/img/main_fig_col.png (Figure 1 of Gloeckle et al., cropped to the top panel and scaled down)
+- 14_deepseek_mtp.png: https://arxiv.org/html/2412.19437v2/nextn.svg (Figure 3 of the DeepSeek-V3 report, converted from SVG to PNG)
+- 14_speculative_decoding.png: https://arxiv.org/html/2211.17192v2/figure1.png (Figure 1 of Leviathan et al.)
