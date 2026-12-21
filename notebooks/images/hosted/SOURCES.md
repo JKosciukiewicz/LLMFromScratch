@@ -20,3 +20,5 @@ Local backup of the images that the notebooks load from other sites. The noteboo
 - 14_mtp_overview.png: https://arxiv.org/html/2404.19737v1/img/main_fig_col.png (Figure 1 of Gloeckle et al., cropped to the top panel and scaled down)
 - 14_deepseek_mtp.png: https://arxiv.org/html/2412.19437v2/nextn.svg (Figure 3 of the DeepSeek-V3 report, converted from SVG to PNG)
 - 14_speculative_decoding.png: https://arxiv.org/html/2211.17192v2/figure1.png (Figure 1 of Leviathan et al.)
+- 15_mhc_residual_paradigms.png: https://arxiv.org/html/2512.24880v2/teaser_arch_comp.svg (Figure 1 of Xie et al., converted from SVG to PNG)
+- 15_hc_propagation_instability.png: https://arxiv.org/html/2512.24880v2/27b_forward_backward_gain.svg (Figure 3 of Xie et al., converted from SVG to PNG)
