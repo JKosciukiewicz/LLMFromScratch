@@ -22,3 +22,6 @@ Local backup of the images that the notebooks load from other sites. The noteboo
 - 14_speculative_decoding.png: https://arxiv.org/html/2211.17192v2/figure1.png (Figure 1 of Leviathan et al.)
 - 15_mhc_residual_paradigms.png: https://arxiv.org/html/2512.24880v2/teaser_arch_comp.svg (Figure 1 of Xie et al., converted from SVG to PNG)
 - 15_hc_propagation_instability.png: https://arxiv.org/html/2512.24880v2/27b_forward_backward_gain.svg (Figure 3 of Xie et al., converted from SVG to PNG)
+- 16_engram_architecture.png: https://arxiv.org/e-print/2601.07372, figs/engram_arch.pdf (Figure 1 of Cheng et al., CC BY 4.0, converted from PDF to PNG)
+- 16_engram_offloading.png: https://arxiv.org/e-print/2601.07372, figs/Engram_system.pdf (Figure 2 of Cheng et al., CC BY 4.0, converted from PDF to PNG)
+- 16_engram_gating.png: https://arxiv.org/e-print/2601.07372, figs/visualization.pdf (Figure 7 of Cheng et al., CC BY 4.0, converted from PDF to PNG, empty space cropped)
