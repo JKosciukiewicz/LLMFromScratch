@@ -22,8 +22,16 @@ Notebooks where we build a small GPT-style language model step by step and expla
 | [15 - Manifold-constrained hyper-connections](notebooks/15_manifold_constrained_hyper_connections.ipynb) | Why a plain residual stream is stable, how hyper-connections widen it into several streams and lose that stability over depth, and how mHC restores it with doubly stochastic mixing matrices and the Sinkhorn-Knopp algorithm, then the mHC layer |
 | [16 - N-gram embeddings](notebooks/16_ngram_embeddings.ipynb) | Looking up vectors for short token sequences in hashed tables: table size, collisions and hash heads, the gate from DeepSeek's Engram, parameters against FLOPs, and keeping the tables on disk with a memory-mapped file |
 | [17 - Looped LLM](notebooks/17_looped_llm.ipynb) | Reusing the same transformer block across several passes: parameters against compute, input injection and step embeddings, early exit, and KV-cache size |
+| [18 - Frontier LLM pretraining](notebooks/18_frontier_llm_pretraining.ipynb) | Training the combined FrontierLLM (RMSNorm, SwiGLU, QK-norm, hybrid Gated DeltaProduct and MLA, latent MoE, mHC and gated n-gram embeddings) on Project Gutenberg books and English Wikipedia |
+| [18 - Frontier LLM pretraining](notebooks/18_frontier_llm_pretraining.ipynb) | Training the combined FrontierLLM (RMSNorm, SwiGLU, QK-norm, hybrid Gated DeltaProduct and MLA, latent MoE, mHC and gated n-gram embeddings) on Project Gutenberg books and English Wikipedia |
 
 Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md). To be taught a topic step by step, ask your coding agent to "explain me" something (the [explain-me skill](.agents/skills/explain-me/SKILL.md)).
+
+## Frontier model architecture
+
+The combined model in [model/frontier_llm.py](model/frontier_llm.py) and [notebook 18](notebooks/18_frontier_llm_pretraining.ipynb):
+
+<img src="notebooks/images/frontier_llm.png" alt="FrontierLLM architecture diagram" width="600">
 
 ## Sources
 
@@ -61,5 +69,6 @@ Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md).
 - [sedthh/gutenberg_english](https://huggingface.co/datasets/sedthh/gutenberg_english), the Project Gutenberg books used to train the model in notebook 08.
 - [Project Gutenberg](https://www.gutenberg.org), where those books come from.
 - [manu/project_gutenberg](https://huggingface.co/datasets/manu/project_gutenberg), a Project Gutenberg dataset on Hugging Face.
+- [wikimedia/wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), the English Wikipedia dataset used in notebooks 03, 07 and 18.
 
 Notebook 00 is based on chapter 2, with extra material on position embeddings, and notebook 01 on chapter 3. The attention figures in notebooks 05 and 13, the Gated DeltaProduct and cache-memory figures in notebook 13 and the KV-cache memory figure in notebook 11 are by Sebastian Raschka. They come from the repository's [chapter 4 bonus material](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04) and, for compressed attention, his [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/csa-hca/). The figures in notebook 12 are from the Hugging Face blog post [Mixture of Experts Explained](https://huggingface.co/blog/moe), which takes them from the papers named above. The latent MoE figure in notebook 12 is from the MoLAE paper. The figures in notebook 14 are from the multi-token prediction paper (Gloeckle et al.), the DeepSeek-V3 report and the speculative decoding paper (Leviathan et al.), all named above. The figures in notebook 15 are from the mHC paper (Xie et al.). The figures in notebook 16 are from the Engram paper (Cheng et al.). The figures in notebook 17 are from the Huginn paper (Geiping et al.) and the Ouro paper (Zhu et al.).
