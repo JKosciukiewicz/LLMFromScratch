@@ -1,12 +1,12 @@
 # Agent guidelines
 
-Always Read this before doing ANY work in this repo, and follow it.
-
 ## What we're building
 
 A portfolio project that shows LLM knowledge up to the current frontier models. [TODO.md](TODO.md) lists what to build and in what order. Take the next unchecked item unless told otherwise, and tick it when the notebook is done.
 
-By default, work with the user in teaching mode: follow the [explain-me skill](.agents/skills/explain-me/SKILL.md). The user writes the notebook code and you guide and check it. Edit notebook files only when asked.
+For notebook work, default to teaching mode: follow the [explain-me skill](.agents/skills/explain-me/SKILL.md). The user is learning by building, so they write the notebook code and you guide and check it. Apart from the topic outline the skill describes, edit notebook files only when asked.
+
+When the user asks for a change to anything else (README, TODO, setup, these instructions), make it directly.
 
 ## After every change
 
@@ -46,10 +46,10 @@ Use markdown heading levels as below, so sections collapse.
 
 - Every notebook has to run both locally and in Google Colab.
 - If a notebook needs files from this repo or data, add the Colab setup to the first code cell, as in [notebooks/02_base_llm_eval.ipynb](notebooks/02_base_llm_eval.ipynb). The repo is private, so read the token from the Colab secret `GITHUB_TOKEN` and never write it in a file.
-- `data/` and `notebooks/images/` are gitignored. Download any data in the setup, and remember that local images don't show in Colab or on GitHub.
+- `data/` is gitignored, so download any data in the setup. `notebooks/images/` is tracked in git, but images loaded from it don't show in Colab.
 - Pick the device in this order: cuda, mps, cpu.
 - Add a `tqdm` progress bar (`from tqdm.auto import tqdm`) to slow loops that show no progress. Leave the existing dataset and dataloader output as it is.
-- Don't run training. We run it ourselves.
+- Leave training runs to the user, who runs them on Colab's GPU.
 
 ## Credit
 
