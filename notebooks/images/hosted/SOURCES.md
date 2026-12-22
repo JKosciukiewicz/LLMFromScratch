@@ -25,3 +25,5 @@ Local backup of the images that the notebooks load from other sites. The noteboo
 - 16_engram_architecture.png: https://arxiv.org/e-print/2601.07372, figs/engram_arch.pdf (Figure 1 of Cheng et al., CC BY 4.0, converted from PDF to PNG)
 - 16_engram_offloading.png: https://arxiv.org/e-print/2601.07372, figs/Engram_system.pdf (Figure 2 of Cheng et al., CC BY 4.0, converted from PDF to PNG)
 - 16_engram_gating.png: https://arxiv.org/e-print/2601.07372, figs/visualization.pdf (Figure 7 of Cheng et al., CC BY 4.0, converted from PDF to PNG, empty space cropped)
+- 17_huginn_architecture.png: https://arxiv.org/e-print/2502.05171, figures/arch.pdf (Figure 2 of Geiping et al., converted from PDF to PNG, whitespace cropped)
+- 17_ouro_architecture.png: https://arxiv.org/e-print/2510.25741, figures/main_figure1_cropped.pdf (Figure 1 of Zhu et al., converted from PDF to PNG, cropped to training and inference panels)
