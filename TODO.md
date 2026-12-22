@@ -20,7 +20,7 @@ What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check
 - [x] Manifold-constrained hyper-connections (mHC), as in DeepSeek V4 (notebook 15): the stability problem, Sinkhorn-Knopp and the mHC layer. Attaching it to the model comes with the final combined model
 - [x] N-gram embeddings (notebook 16): hashed tables, hash heads, the Engram gate and offloading the tables to disk. Attaching the layer to the model comes with the final combined model (per-layer n-gram embedding parameters in Qwen4-35B-A3B)
 - [x] Looped LLM (notebook 17): reusing one block across several passes, parameters against FLOPs, input injection and step embeddings, early exit, and per-pass against shared KV cache
-- [ ] Put it together: one small model with the best of the above, trained and compared against the base model
+- [x] Put it together: one small model with the best of the above, trained and compared against the base model
 
 ## 3. Training and evaluation basics
 

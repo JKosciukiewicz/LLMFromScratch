@@ -3,14 +3,16 @@ Frontier LLM, built from improved_llm.py. It brings together the architecture ch
 notebooks 10, 11, 12, 13, 15 and 16:
 
 - Notebook 10: RMSNorm, SwiGLU and QK-norm.
-- Notebook 11: Multi-head latent attention (MLA) with decoupled RoPE and a pre-allocated
-  latent + RoPE-key cache.
+- Notebook 11: Multi-head latent attention (MLA) with decoupled RoPE, fused projections and a
+  pre-allocated latent + RoPE-key cache.
 - Notebook 12: Latent Mixture of Experts (top-k routed SwiGLU experts in a smaller latent space,
-  one full-width shared SwiGLU expert, and the Switch load-balancing auxiliary loss).
+  one full-width shared SwiGLU expert, and the Switch load-balancing auxiliary loss), using
+  fused batched matmuls with no CPU-GPU syncs.
 - Notebook 13: Hybrid attention stack mixing Gated DeltaProduct linear attention layers with
-  MLA softmax layers (default 3 linear to 1 softmax), with recurrent state caching for generation.
+  MLA softmax layers (default 3 linear to 1 softmax). Training uses the chunkwise parallel WY
+  form (chunk_size=64); cached generation uses the O(1) recurrent state update.
 - Notebook 15: Manifold-constrained hyper-connections (mHC) wrapping each sublayer with
-  Sinkhorn-Knopp doubly stochastic stream mixing.
+  Sinkhorn-Knopp doubly stochastic stream mixing and fused mix projections.
 - Notebook 16: Gated n-gram embedding lookups (Engram) placed in selected early layers, kept in
   RAM and carrying a tiny token-history buffer so cached generation matches uncached forward passes.
 """
@@ -76,15 +78,11 @@ class MultiHeadLatentAttention(nn.Module):
         self.context_length = context_length
         self.dropout_rate = dropout
 
-        # Content path: queries come straight from embeddings; keys and values are rebuilt from the latent
-        self.query_projection = nn.Linear(input_dim, output_dim, bias=qkv_bias)
-        self.latent_down_projection = nn.Linear(input_dim, latent_dim, bias=False)
-        self.key_up_projection = nn.Linear(latent_dim, output_dim, bias=qkv_bias)
-        self.value_up_projection = nn.Linear(latent_dim, output_dim, bias=qkv_bias)
-
-        # Position path: one small RoPE query per head, one shared RoPE key across all heads
-        self.query_rope_projection = nn.Linear(input_dim, num_heads * rope_dim, bias=qkv_bias)
-        self.key_rope_projection = nn.Linear(input_dim, rope_dim, bias=qkv_bias)
+        # Fused input projection: content Q, KV latent, per-head RoPE Q, shared RoPE K
+        self.in_splits = (output_dim, latent_dim, num_heads * rope_dim, rope_dim)
+        self.in_proj = nn.Linear(input_dim, sum(self.in_splits), bias=qkv_bias)
+        # Fused KV up-projection from latent
+        self.kv_up_projection = nn.Linear(latent_dim, 2 * output_dim, bias=qkv_bias)
 
         # QK-norm (notebook 10) on both the content and position paths
         self.q_norm = nn.RMSNorm(self.head_dim)
@@ -127,8 +125,8 @@ class MultiHeadLatentAttention(nn.Module):
         start = self.cached_length if use_cache else 0
         assert start + num_tokens <= self.context_length, "text is longer than context_length"
 
-        latent = self.latent_down_projection(embeddings)
-        rope_key = self.apply_rope(self.k_rope_norm(self.key_rope_projection(embeddings)), start)
+        q_raw, latent, q_rope_raw, k_rope_raw = self.in_proj(embeddings).split(self.in_splits, dim=-1)
+        rope_key = self.apply_rope(self.k_rope_norm(k_rope_raw), start)
 
         if use_cache:
             if self.cached_latents is None:
@@ -144,14 +142,13 @@ class MultiHeadLatentAttention(nn.Module):
         total_tokens = latent.shape[1]
         assert num_tokens in (1, total_tokens), "with a filled cache, pass one new token at a time"
 
-        # Content queries, keys and values
-        queries = self.q_norm(split_heads(self.query_projection(embeddings), self.head_dim))
-        keys = self.k_norm(split_heads(self.key_up_projection(latent), self.head_dim))
-        values = split_heads(self.value_up_projection(latent), self.head_dim)
+        k_raw, v_raw = self.kv_up_projection(latent).chunk(2, dim=-1)
+        queries = self.q_norm(split_heads(q_raw, self.head_dim))
+        keys = self.k_norm(split_heads(k_raw, self.head_dim))
+        values = split_heads(v_raw, self.head_dim)
 
-        # Position queries and shared key
         rope_queries = self.apply_rope(
-            self.q_rope_norm(split_heads(self.query_rope_projection(embeddings), self.rope_dim)),
+            self.q_rope_norm(split_heads(q_rope_raw, self.rope_dim)),
             start,
         )
         rope_keys = rope_key.unsqueeze(1).expand(-1, self.num_heads, -1, -1)
@@ -175,70 +172,158 @@ class MultiHeadLatentAttention(nn.Module):
 
 
 # ---------------------------------------------------------------------------
-# Linear attention: Gated DeltaProduct with state cache (notebook 13)
+# Linear attention: Gated DeltaProduct with chunkwise parallel training (notebook 13)
 # ---------------------------------------------------------------------------
 
 class GatedDeltaProduct(nn.Module):
     """Linear attention with gated decay and n_householder delta-rule updates per token.
 
     Setting n_householder=1 gives Gated DeltaNet; n_householder > 1 gives Gated DeltaProduct.
-    During cached generation, only the fixed-size (B, H, D, D) recurrent state is kept.
+    Training uses the chunkwise parallel WY form; cached generation uses the O(1) recurrent state.
     """
 
-    def __init__(self, d_model, n_heads, head_dim, n_householder=3):
+    def __init__(self, d_model, n_heads, head_dim, n_householder=3, chunk_size=64):
         super().__init__()
         self.n_heads = n_heads
         self.head_dim = head_dim
         self.n_h = n_householder
+        self.chunk_size = chunk_size
         inner = n_heads * head_dim
 
-        self.q_proj = nn.Linear(d_model, inner, bias=False)
-        self.k_proj = nn.Linear(d_model, inner * n_householder, bias=False)
-        self.v_proj = nn.Linear(d_model, inner * n_householder, bias=False)
-        self.beta_proj = nn.Linear(d_model, n_heads * n_householder, bias=False)
-        self.decay_proj = nn.Linear(d_model, n_heads, bias=False)
-        self.gate_proj = nn.Linear(d_model, inner, bias=False)
+        # Fused input projection for q, k, v, beta, decay, gate
+        self.in_splits = (
+            inner,                  # q
+            inner * n_householder,  # k
+            inner * n_householder,  # v
+            n_heads * n_householder,# beta
+            n_heads,                # decay
+            inner,                  # gate
+        )
+        self.in_proj = nn.Linear(d_model, sum(self.in_splits), bias=False)
 
         self.A_log = nn.Parameter(torch.zeros(n_heads))
         self.dt_bias = nn.Parameter(torch.full((n_heads,), -3.0))  # start with decay alpha near 1
         self.norm = nn.RMSNorm(head_dim)
         self.out_proj = nn.Linear(inner, d_model, bias=False)
 
+        # Cached chunk masks so they are not re-allocated every forward pass
+        self.register_buffer(
+            "strict_lower",
+            torch.tril(torch.ones(chunk_size, chunk_size, dtype=torch.bool), diagonal=-1),
+            persistent=False,
+        )
+        self.register_buffer(
+            "lower",
+            torch.tril(torch.ones(chunk_size, chunk_size, dtype=torch.bool), diagonal=0),
+            persistent=False,
+        )
+        self.register_buffer(
+            "chunk_eye",
+            torch.eye(chunk_size, dtype=torch.float32),
+            persistent=False,
+        )
+
         self.cached_state = None  # (B, H, D, D) when use_cache=True
 
     def reset_cache(self):
         self.cached_state = None
 
+    def _chunkwise_forward(self, q, k, v, beta, log_alpha):
+        B, T, H, N, D = k.shape
+        L = T * N
+        orig_dtype = q.dtype
+
+        k_seq = k.permute(0, 2, 1, 3, 4).reshape(B, H, L, D).float()
+        v_seq = v.permute(0, 2, 1, 3, 4).reshape(B, H, L, D).float()
+        beta_seq = beta.permute(0, 2, 1, 3).reshape(B, H, L).float()
+
+        g_seq = k_seq.new_zeros(B, H, T, N)
+        g_seq[:, :, :, 0] = log_alpha.permute(0, 2, 1).float()
+        g_seq = g_seq.reshape(B, H, L)
+
+        q_seq = k_seq.new_zeros(B, H, T, N, D)
+        q_seq[:, :, :, -1, :] = q.permute(0, 2, 1, 3).float()
+        q_seq = q_seq.reshape(B, H, L, D)
+
+        C = min(self.chunk_size, L)
+        pad = (C - (L % C)) % C
+        if pad:
+            k_seq = F.pad(k_seq, (0, 0, 0, pad))
+            v_seq = F.pad(v_seq, (0, 0, 0, pad))
+            q_seq = F.pad(q_seq, (0, 0, 0, pad))
+            beta_seq = F.pad(beta_seq, (0, pad))
+            g_seq = F.pad(g_seq, (0, pad))
+
+        num_chunks = (L + pad) // C
+        k_c = k_seq.view(B, H, num_chunks, C, D)
+        v_c = v_seq.view(B, H, num_chunks, C, D)
+        q_c = q_seq.view(B, H, num_chunks, C, D)
+        beta_c = beta_seq.view(B, H, num_chunks, C)
+        g_c = g_seq.view(B, H, num_chunks, C)
+
+        G = g_c.cumsum(dim=-1)                                      # (B, H, num_chunks, C)
+        G_diff = G.unsqueeze(-1) - G.unsqueeze(-2)                  # (B, H, num_chunks, C, C)
+
+        strict_lower = self.strict_lower[:C, :C]
+        lower = self.lower[:C, :C]
+        eye = self.chunk_eye[:C, :C]
+
+        # Unit lower triangular system (I + A) [W, U0] = [beta * exp(G) * k, beta * v]
+        decay_strict = G_diff.masked_fill(~strict_lower, -1e9).exp() * strict_lower
+        kk = torch.matmul(k_c, k_c.transpose(-1, -2))
+        M = eye + beta_c.unsqueeze(-1) * decay_strict * kk
+
+        rhs = torch.cat(((beta_c * G.exp()).unsqueeze(-1) * k_c, beta_c.unsqueeze(-1) * v_c), dim=-1)
+        sol = torch.linalg.solve_triangular(M, rhs, upper=False, unitriangular=True)
+        W, U0 = sol[..., :D], sol[..., D:]
+
+        decay_lower = G_diff.masked_fill(~lower, -1e9).exp() * lower
+        qk_attn = torch.matmul(q_c, k_c.transpose(-1, -2)) * decay_lower
+        q_decayed = q_c * G.exp().unsqueeze(-1)
+        G_end = G[..., -1:]
+        k_to_end = k_c * (G_end - G).exp().unsqueeze(-1)
+        chunk_decay = G_end.exp().unsqueeze(-1)
+
+        state = k_seq.new_zeros(B, H, D, D)
+        outs = []
+        for c in range(num_chunks):
+            U = U0[:, :, c] - torch.matmul(W[:, :, c], state)
+            outs.append(torch.matmul(q_decayed[:, :, c], state) + torch.matmul(qk_attn[:, :, c], U))
+            state = chunk_decay[:, :, c] * state + torch.matmul(k_to_end[:, :, c].transpose(-1, -2), U)
+
+        out = torch.cat(outs, dim=2)[:, :, :L, :]
+        out = out.view(B, H, T, N, D)[:, :, :, -1, :]               # read after all N updates
+        return out.permute(0, 2, 1, 3).to(orig_dtype)               # (B, T, H, D)
+
     def forward(self, x, use_cache=False):
         B, T, _ = x.shape
         H, D, N = self.n_heads, self.head_dim, self.n_h
 
-        q = F.normalize(self.q_proj(x).view(B, T, H, D), dim=-1)
-        k = F.normalize(self.k_proj(x).view(B, T, H, N, D), dim=-1)
-        v = self.v_proj(x).view(B, T, H, N, D)
-        beta = torch.sigmoid(self.beta_proj(x)).view(B, T, H, N)
-        alpha = torch.exp(-self.A_log.exp() * F.softplus(self.decay_proj(x) + self.dt_bias))  # (B, T, H)
+        q_raw, k_raw, v_raw, beta_raw, decay_raw, gate_raw = self.in_proj(x).split(self.in_splits, dim=-1)
+        q = F.normalize(q_raw.view(B, T, H, D), dim=-1)
+        k = F.normalize(k_raw.view(B, T, H, N, D), dim=-1)
+        v = v_raw.view(B, T, H, N, D)
+        beta = torch.sigmoid(beta_raw).view(B, T, H, N)
+        log_alpha = -self.A_log.exp() * F.softplus(decay_raw + self.dt_bias)  # (B, T, H)
 
-        if use_cache and self.cached_state is not None:
-            state = self.cached_state
+        if not use_cache:
+            out = self._chunkwise_forward(q, k, v, beta, log_alpha)
         else:
-            state = x.new_zeros(B, H, D, D)
-
-        outputs = []
-        for t in range(T):
-            state = alpha[:, t, :, None, None] * state
-            for j in range(N):
-                k_j = k[:, t, :, j]  # (B, H, D)
-                v_old = torch.einsum("bhk,bhkv->bhv", k_j, state)
-                update = beta[:, t, :, j, None] * (v[:, t, :, j] - v_old)
-                state = state + torch.einsum("bhk,bhv->bhkv", k_j, update)
-            outputs.append(torch.einsum("bhk,bhkv->bhv", q[:, t], state))
-
-        if use_cache:
+            alpha = log_alpha.exp()
+            state = self.cached_state if self.cached_state is not None else x.new_zeros(B, H, D, D)
+            outputs = []
+            for t in range(T):
+                state = alpha[:, t, :, None, None] * state
+                for j in range(N):
+                    k_j = k[:, t, :, j].unsqueeze(-2)  # (B, H, 1, D)
+                    v_old = torch.matmul(k_j, state).squeeze(-2)
+                    update = beta[:, t, :, j, None] * (v[:, t, :, j] - v_old)
+                    state = state + torch.matmul(k_j.transpose(-1, -2), update.unsqueeze(-2))
+                outputs.append(torch.matmul(q[:, t].unsqueeze(-2), state).squeeze(-2))
             self.cached_state = state.detach()
+            out = torch.stack(outputs, dim=1)  # (B, T, H, D)
 
-        out = torch.stack(outputs, dim=1)  # (B, T, H, D)
-        gate = F.silu(self.gate_proj(x)).view(B, T, H, D)
+        gate = F.silu(gate_raw).view(B, T, H, D)
         out = self.norm(out * gate)
         return self.out_proj(out.reshape(B, T, H * D))
 
@@ -258,58 +343,66 @@ def layer_pattern(num_layers, linear_per_softmax):
 class SwiGLUExpert(nn.Module):
     def __init__(self, input_dim, hidden_dim):
         super().__init__()
-        self.w1 = nn.Linear(input_dim, hidden_dim, bias=False)  # gate
-        self.w2 = nn.Linear(input_dim, hidden_dim, bias=False)  # signal
-        self.w3 = nn.Linear(hidden_dim, input_dim, bias=False)  # back to input_dim
+        self.w12 = nn.Linear(input_dim, 2 * hidden_dim, bias=False)  # fused gate + signal
+        self.w3 = nn.Linear(hidden_dim, input_dim, bias=False)       # back to input_dim
 
     def forward(self, x):
-        return self.w3(F.silu(self.w1(x)) * self.w2(x))
+        gate, signal = self.w12(x).chunk(2, dim=-1)
+        return self.w3(F.silu(gate) * signal)
 
 
 def load_balancing_loss(probs, chosen, n_experts):
     """Switch Transformer load-balancing auxiliary loss (equals 1.0 when perfectly balanced)."""
-    f = torch.bincount(chosen.flatten(), minlength=n_experts).to(probs.dtype) / chosen.numel()
+    # one_hot + mean avoids torch.bincount CPU-GPU syncs
+    f = F.one_hot(chosen, n_experts).to(probs.dtype).mean(dim=(0, 1, 2))
     P = probs.mean(dim=(0, 1))
     return n_experts * (f * P).sum()
 
 
 class LatentMoEFeedForward(nn.Module):
-    """MoE feed-forward with SwiGLU experts in a smaller latent space plus a full-width shared expert."""
+    """MoE feed-forward with SwiGLU experts in a smaller latent space plus a full-width shared expert.
+
+    All routed experts run via fused batched matmuls (torch.bmm) with stacked weights, avoiding the
+    per-expert .nonzero() CPU-GPU synchronizations of the educational loop.
+    """
 
     def __init__(self, embedding_dim, expert_hidden_dim, latent_dim, n_experts=8, top_k=2):
         super().__init__()
         self.n_experts = n_experts
         self.top_k = top_k
+        self.latent_dim = latent_dim
+        self.expert_hidden_dim = expert_hidden_dim
+
         self.router = nn.Linear(embedding_dim, n_experts, bias=False)
         self.down_projection = nn.Linear(embedding_dim, latent_dim, bias=False)
-        self.experts = nn.ModuleList(
-            [SwiGLUExpert(latent_dim, expert_hidden_dim) for _ in range(n_experts)]
-        )
+        # Fused gate + signal weights (E, L, 2*H) and down weights (E, H, L)
+        self.expert_w12 = nn.Parameter(torch.empty(n_experts, latent_dim, 2 * expert_hidden_dim))
+        self.expert_w3 = nn.Parameter(torch.empty(n_experts, expert_hidden_dim, latent_dim))
+        for p in (self.expert_w12, self.expert_w3):
+            nn.init.normal_(p, mean=0.0, std=0.02)
+
         self.up_projection = nn.Linear(latent_dim, embedding_dim, bias=False)
         self.shared_expert = SwiGLUExpert(embedding_dim, expert_hidden_dim)
         self.aux_loss = None
 
     def forward(self, embeddings):
-        probs = self.router(embeddings).softmax(dim=-1)  # (B, T, n_experts)
-        weights, chosen = torch.topk(probs, self.top_k)  # (B, T, top_k)
-        weights = weights / weights.sum(dim=-1, keepdim=True)
+        B, T, _ = embeddings.shape
+        probs = self.router(embeddings).softmax(dim=-1)          # (B, T, E)
+        top_weights, chosen = torch.topk(probs, self.top_k)      # (B, T, top_k)
+        top_weights = top_weights / top_weights.sum(dim=-1, keepdim=True)
         self.aux_loss = load_balancing_loss(probs, chosen, self.n_experts)
 
-        tokens = embeddings.reshape(-1, embeddings.shape[-1])
-        latent_tokens = self.down_projection(tokens)
-        weights_flat = weights.reshape(-1, self.top_k)
-        chosen_flat = chosen.reshape(-1, self.top_k)
+        sparse_weights = torch.zeros_like(probs).scatter_(-1, chosen, top_weights)  # (B, T, E)
 
-        latent_output = torch.zeros_like(latent_tokens)
-        for index, expert in enumerate(self.experts):
-            token_ids, slot = (chosen_flat == index).nonzero(as_tuple=True)
-            if token_ids.numel() == 0:
-                continue
-            latent_output[token_ids] += weights_flat[token_ids, slot].unsqueeze(-1) * expert(
-                latent_tokens[token_ids]
-            )
+        latent_tokens = self.down_projection(embeddings).reshape(-1, self.latent_dim)  # (N, L)
+        x_exp = latent_tokens.unsqueeze(0).expand(self.n_experts, -1, -1)              # (E, N, L)
+        gate, signal = torch.bmm(x_exp, self.expert_w12).chunk(2, dim=-1)              # each (E, N, H)
+        expert_outs = torch.bmm(F.silu(gate) * signal, self.expert_w3)                 # (E, N, L)
 
-        routed_out = self.up_projection(latent_output).view_as(embeddings)
+        w = sparse_weights.reshape(-1, self.n_experts).transpose(0, 1).unsqueeze(-1)   # (E, N, 1)
+        latent_output = (expert_outs * w).sum(dim=0)                                   # (N, L)
+
+        routed_out = self.up_projection(latent_output).view(B, T, -1)
         return routed_out + self.shared_expert(embeddings)
 
 
@@ -317,7 +410,7 @@ class LatentMoEFeedForward(nn.Module):
 # Residual stream: Manifold-constrained hyper-connections (notebook 15)
 # ---------------------------------------------------------------------------
 
-def sinkhorn(raw, num_iters=20):
+def sinkhorn(raw, num_iters=10):
     """Project raw matrices onto doubly stochastic matrices via Sinkhorn-Knopp."""
     # Subtract row max before exp for numerical stability; row normalization cancels the shift.
     matrix = (raw - raw.amax(dim=-1, keepdim=True)).exp()
@@ -330,16 +423,15 @@ def sinkhorn(raw, num_iters=20):
 class MHCLayer(nn.Module):
     """Wraps a sublayer f(x, *args, **kwargs) in an n-stream manifold-constrained hyper-connection."""
 
-    def __init__(self, f, dim, n=4, num_iters=20):
+    def __init__(self, f, dim, n=4, num_iters=10):
         super().__init__()
         self.f = f
         self.n = n
         self.num_iters = num_iters
 
         self.norm = nn.RMSNorm(n * dim)
-        self.to_pre = nn.Linear(n * dim, n, bias=False)
-        self.to_post = nn.Linear(n * dim, n, bias=False)
-        self.to_res = nn.Linear(n * dim, n * n, bias=False)
+        self.mix_splits = (n, n, n * n)
+        self.to_mix = nn.Linear(n * dim, sum(self.mix_splits), bias=False)
 
         self.alpha = nn.Parameter(torch.full((3,), 0.01))
         self.bias_pre = nn.Parameter(torch.zeros(n))
@@ -349,16 +441,17 @@ class MHCLayer(nn.Module):
     def forward(self, x, *args, **kwargs):
         batch_size, num_tokens, n, dim = x.shape  # x: (B, T, n, C)
         flat = self.norm(x.reshape(batch_size, num_tokens, n * dim))
+        pre_raw, post_raw, res_raw = self.to_mix(flat).split(self.mix_splits, dim=-1)
 
-        pre = torch.sigmoid(self.alpha[0] * self.to_pre(flat) + self.bias_pre)          # (B, T, n)
-        post = 2.0 * torch.sigmoid(self.alpha[1] * self.to_post(flat) + self.bias_post) # (B, T, n)
+        pre = torch.sigmoid(self.alpha[0] * pre_raw + self.bias_pre)            # (B, T, n)
+        post = 2.0 * torch.sigmoid(self.alpha[1] * post_raw + self.bias_post)   # (B, T, n)
         res = sinkhorn(
-            self.alpha[2] * self.to_res(flat).view(batch_size, num_tokens, n, n) + self.bias_res,
+            self.alpha[2] * res_raw.view(batch_size, num_tokens, n, n) + self.bias_res,
             self.num_iters,
-        )                                                                               # (B, T, n, n)
+        )                                                                       # (B, T, n, n)
 
-        layer_input = (pre.unsqueeze(-1) * x).sum(dim=2)          # (B, T, C)
-        layer_output = self.f(layer_input, *args, **kwargs)       # (B, T, C)
+        layer_input = (pre.unsqueeze(-1) * x).sum(dim=2)                        # (B, T, C)
+        layer_output = self.f(layer_input, *args, **kwargs)                     # (B, T, C)
         return res @ x + post.unsqueeze(-1) * layer_output.unsqueeze(2)
 
 
@@ -494,6 +587,7 @@ class FrontierBlock(nn.Module):
                 n_heads=config["n_heads"],
                 head_dim=dim // config["n_heads"],
                 n_householder=config["linear_n_householder"],
+                chunk_size=config.get("linear_chunk_size", 64),
             )
         self.attention_mhc = MHCLayer(
             Sublayer(dim, self.attention, res_drop), dim, n=n_streams, num_iters=sinkhorn_iters
@@ -549,7 +643,7 @@ class FrontierLLM(nn.Module):
         for block in self.transformer_blocks:
             block.reset_cache()
 
-    def forward(self, token_ids, use_cache=False, return_hidden=False):
+    def forward(self, token_ids, use_cache=False, return_hidden=False, return_aux_loss=False):
         embeddings = self.embedding_dropout(self.token_embedding(token_ids))
         # Expand the single residual stream into n_streams parallel streams for mHC: (B, T, n, C)
         streams = embeddings.unsqueeze(2).repeat(1, 1, self.n_streams, 1)
@@ -565,8 +659,13 @@ class FrontierLLM(nn.Module):
         # Collapse the n_streams back to one vector per token before the final norm and head
         hidden = self.final_norm(streams.mean(dim=2))
         logits = self.output_head(hidden)
-        self.aux_loss = sum(aux_losses) / len(aux_losses)
+        mean_aux = sum(aux_losses) / len(aux_losses)
+        self.aux_loss = mean_aux
 
+        if return_aux_loss and return_hidden:
+            return logits, hidden, mean_aux
+        if return_aux_loss:
+            return logits, mean_aux
         if return_hidden:
             return logits, hidden
         return logits
@@ -608,7 +707,8 @@ def count_parameters(model):
     inactive = 0
     for block in model.transformer_blocks:
         moe = block.feed_forward
-        inactive += (moe.n_experts - moe.top_k) * sum(p.numel() for p in moe.experts[0].parameters())
+        per_expert = (moe.expert_w12.numel() + moe.expert_w3.numel()) // moe.n_experts
+        inactive += (moe.n_experts - moe.top_k) * per_expert
         if block.ngram is not None:
             # Each table only reads one row per token, not the whole table
             for table in block.ngram.tables:
@@ -629,6 +729,7 @@ FRONTIER_CONFIG = {
     # Hybrid attention (notebook 13) + MLA (notebook 11)
     "linear_per_softmax": 3,        # 3 linear layers per 1 softmax layer (set 0 for pure MLA)
     "linear_n_householder": 3,      # 3 = Gated DeltaProduct (1 = Gated DeltaNet)
+    "linear_chunk_size": 64,        # Chunk size for parallel WY training
     "mla_latent_dim": 96,           # Compressed KV latent size in softmax layers
     "mla_rope_dim": 32,             # Decoupled RoPE dimension per head
     # Latent MoE with SwiGLU experts (notebooks 10 & 12)
@@ -638,7 +739,7 @@ FRONTIER_CONFIG = {
     "moe_expert_hidden_dim": 512,   # Hidden width of each SwiGLU expert
     # Manifold-constrained hyper-connections (notebook 15)
     "mhc_streams": 4,               # Number of parallel residual streams
-    "mhc_sinkhorn_iters": 20,       # Sinkhorn-Knopp iterations
+    "mhc_sinkhorn_iters": 10,       # Sinkhorn-Knopp iterations (10 converges tightly for 4x4)
     # Gated n-gram embeddings (notebook 16)
     "ngram_layers": [1],            # 0-indexed block(s) with an n-gram lookup layer
     "ngram_table_size": 4096,       # Rows per hash table
