@@ -46,4 +46,5 @@ What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check
 
 - [ ] README with a short "what this covers" map from each notebook to the real model feature it mirrors
 - [ ] One results table comparing the models from the notebooks (params, active params, perplexity, tokens/s, memory)
+- [ ] Flagship FrontierLLM run: scale up to ~150M total / ~110M active params (12 layers, width 768, 12 heads, 9 linear + 3 MLA, larger n-gram tables in blocks 1-2) and train on ~1.5B-2B tokens of `HuggingFaceFW/fineweb-edu` (`sample-10BT`) on a Colab A100 (~20-25 CU) for the final demo and post-training
 - [ ] Trained weights and a generation demo people can try without training anything

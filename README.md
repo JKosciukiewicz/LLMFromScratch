@@ -23,7 +23,7 @@ Notebooks where we build a small GPT-style language model step by step and expla
 | [16 - N-gram embeddings](notebooks/16_ngram_embeddings.ipynb) | Looking up vectors for short token sequences in hashed tables: table size, collisions and hash heads, the gate from DeepSeek's Engram, parameters against FLOPs, and keeping the tables on disk with a memory-mapped file |
 | [17 - Looped LLM](notebooks/17_looped_llm.ipynb) | Reusing the same transformer block across several passes: parameters against compute, input injection and step embeddings, early exit, and KV-cache size |
 | [18 - Frontier LLM pretraining](notebooks/18_frontier_llm_pretraining.ipynb) | Training the combined FrontierLLM (RMSNorm, SwiGLU, QK-norm, hybrid Gated DeltaProduct and MLA, latent MoE, mHC and gated n-gram embeddings) on Project Gutenberg books and English Wikipedia |
-| [18 - Frontier LLM pretraining](notebooks/18_frontier_llm_pretraining.ipynb) | Training the combined FrontierLLM (RMSNorm, SwiGLU, QK-norm, hybrid Gated DeltaProduct and MLA, latent MoE, mHC and gated n-gram embeddings) on Project Gutenberg books and English Wikipedia |
+| [19 - Frontier LLM inference](notebooks/19_frontier_llm_eval.ipynb) | Loading the trained FrontierLLM checkpoint, inspecting next-token probabilities and generating text with the hybrid cache |
 
 Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md). To be taught a topic step by step, ask your coding agent to "explain me" something (the [explain-me skill](.agents/skills/explain-me/SKILL.md)).
 
