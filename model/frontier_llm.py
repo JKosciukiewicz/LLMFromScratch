@@ -21,6 +21,7 @@ import tiktoken
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
 from tqdm.auto import tqdm
 
 
@@ -520,7 +521,7 @@ class FrontierBlock(nn.Module):
             streams = self.ngram_mhc(streams, token_ids, use_cache=use_cache)
         streams = self.attention_mhc(streams, use_cache=use_cache)
         streams = self.feed_forward_mhc(streams)
-        return streams
+        return streams, self.feed_forward.aux_loss
 
 
 class FrontierLLM(nn.Module):
@@ -529,6 +530,7 @@ class FrontierLLM(nn.Module):
         self.config = config
         self.n_streams = config["mhc_streams"]
         self.pattern = layer_pattern(config["num_layers"], config["linear_per_softmax"])
+        self.gradient_checkpointing = config.get("gradient_checkpointing", False)
         ngram_layers = set(config["ngram_layers"])
 
         self.token_embedding = nn.Embedding(config["vocab_size"], config["embedding_dim"])
@@ -552,14 +554,17 @@ class FrontierLLM(nn.Module):
         # Expand the single residual stream into n_streams parallel streams for mHC: (B, T, n, C)
         streams = embeddings.unsqueeze(2).repeat(1, 1, self.n_streams, 1)
 
+        aux_losses = []
         for block in self.transformer_blocks:
-            streams = block(streams, token_ids, use_cache=use_cache)
+            if self.training and self.gradient_checkpointing and not use_cache:
+                streams, aux_loss = checkpoint(block, streams, token_ids, False, use_reentrant=False)
+            else:
+                streams, aux_loss = block(streams, token_ids, use_cache=use_cache)
+            aux_losses.append(aux_loss)
 
         # Collapse the n_streams back to one vector per token before the final norm and head
         hidden = self.final_norm(streams.mean(dim=2))
         logits = self.output_head(hidden)
-
-        aux_losses = [b.feed_forward.aux_loss for b in self.transformer_blocks]
         self.aux_loss = sum(aux_losses) / len(aux_losses)
 
         if return_hidden:
