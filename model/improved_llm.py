@@ -1,6 +1,6 @@
 """
 Improved LLM, built from base_llm.py. It adds a KV cache, fused attention and RoPE. The other
-attention improvements from notebook 05 give no benefit at this model size, but they can be
+attention improvements from notebook 06 give no benefit at this model size, but they can be
 applied too.
 
 Changes compared with base_llm.py (marked ADDED / CHANGED in the code):
@@ -32,7 +32,7 @@ Sampling (notebook 04 explains it)
 Other
 - transformer_blocks is a ModuleList instead of Sequential, so that use_cache can be passed in.
 - BaseLLM.forward(return_hidden=True) also returns the vectors that go into the output head.
-  Multi-token prediction (notebook 14) needs them.
+  Multi-token prediction (notebook 15) needs them.
 
 The model has no position_embedding.weight, so a base_llm checkpoint doesn't load as it is and
 this model has to be trained from scratch.

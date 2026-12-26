@@ -1,29 +1,29 @@
 Local backup of the images that the notebooks load from other sites. The notebooks still point at the original URLs.
 
-- 05_gated_deltanet_03.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/bonus/gated_deltanet/03.webp
-- 05_kv-cache-attn-2.png: https://sebastianraschka.com/images/LLMs-from-scratch-images/bonus/kv-cache/kv-cache-attn-2.png
-- 05_gqa-memory_1.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/bonus/gqa-memory/1.webp
-- 05_mla-memory_1.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/bonus/mla-memory/1.webp
-- 05_swa-memory_1.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/bonus/swa-memory/1.webp
-- 05_technical-deepseek_10.png: https://sebastianraschka.com/images/blog/2025/technical-deepseek/10.png
-- 05_deepseek-v4-csa-hca-cache-comparison.webp: https://sebastianraschka.com/llm-architecture-gallery/images/concepts/deepseek-v4-csa-hca-cache-comparison.webp
-- 05_deepseek-v4-csa-hca-attention-paths.webp: https://sebastianraschka.com/llm-architecture-gallery/images/concepts/deepseek-v4-csa-hca-attention-paths.webp
-- 11_kv_cache.png: https://planetbanatt.net/images/mla/kv_cache.png
-- 11_mla-memory.webp: https://sebastianraschka.com/images/books/llms-from-scratch/ch04-concepts/mla-memory.webp
-- 12_01_moe_layer.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/01_moe_layer.png
-- 12_03_switch_layer.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/03_switch_layer.png
-- 12_05_experts_learning.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/05_experts_learning.png
-- 12_02_moe_block.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/02_moe_block.png
-- 12_molae.png: https://arxiv.org/html/2503.23100v2/imgs/molae.png (the MoLAE figure in notebook 12. notebooks/images/latent_moe.png is a second local copy of the same figure.)
-- 13_gated-deltaproduct.webp: https://sebastianraschka.com/images/blog/2026/mistral-5-architecture-notes/gated-deltaproduct.webp
-- 13_gated-deltanet-memory.webp: https://sebastianraschka.com/images/books/llms-from-scratch/ch04-concepts/gated-deltanet-memory.webp
-- 14_mtp_overview.png: https://arxiv.org/html/2404.19737v1/img/main_fig_col.png (Figure 1 of Gloeckle et al., cropped to the top panel and scaled down)
-- 14_deepseek_mtp.png: https://arxiv.org/html/2412.19437v2/nextn.svg (Figure 3 of the DeepSeek-V3 report, converted from SVG to PNG)
-- 14_speculative_decoding.png: https://arxiv.org/html/2211.17192v2/figure1.png (Figure 1 of Leviathan et al.)
-- 15_mhc_residual_paradigms.png: https://arxiv.org/html/2512.24880v2/teaser_arch_comp.svg (Figure 1 of Xie et al., converted from SVG to PNG)
-- 15_hc_propagation_instability.png: https://arxiv.org/html/2512.24880v2/27b_forward_backward_gain.svg (Figure 3 of Xie et al., converted from SVG to PNG)
-- 16_engram_architecture.png: https://arxiv.org/e-print/2601.07372, figs/engram_arch.pdf (Figure 1 of Cheng et al., CC BY 4.0, converted from PDF to PNG)
-- 16_engram_offloading.png: https://arxiv.org/e-print/2601.07372, figs/Engram_system.pdf (Figure 2 of Cheng et al., CC BY 4.0, converted from PDF to PNG)
-- 16_engram_gating.png: https://arxiv.org/e-print/2601.07372, figs/visualization.pdf (Figure 7 of Cheng et al., CC BY 4.0, converted from PDF to PNG, empty space cropped)
-- 17_huginn_architecture.png: https://arxiv.org/e-print/2502.05171, figures/arch.pdf (Figure 2 of Geiping et al., converted from PDF to PNG, whitespace cropped)
-- 17_ouro_architecture.png: https://arxiv.org/e-print/2510.25741, figures/main_figure1_cropped.pdf (Figure 1 of Zhu et al., converted from PDF to PNG, cropped to training and inference panels)
+- 06_gated_deltanet_03.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/bonus/gated_deltanet/03.webp
+- 06_kv-cache-attn-2.png: https://sebastianraschka.com/images/LLMs-from-scratch-images/bonus/kv-cache/kv-cache-attn-2.png
+- 06_gqa-memory_1.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/bonus/gqa-memory/1.webp
+- 06_mla-memory_1.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/bonus/mla-memory/1.webp
+- 06_swa-memory_1.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/bonus/swa-memory/1.webp
+- 06_technical-deepseek_10.png: https://sebastianraschka.com/images/blog/2025/technical-deepseek/10.png
+- 06_deepseek-v4-csa-hca-cache-comparison.webp: https://sebastianraschka.com/llm-architecture-gallery/images/concepts/deepseek-v4-csa-hca-cache-comparison.webp
+- 06_deepseek-v4-csa-hca-attention-paths.webp: https://sebastianraschka.com/llm-architecture-gallery/images/concepts/deepseek-v4-csa-hca-attention-paths.webp
+- 12_kv_cache.png: https://planetbanatt.net/images/mla/kv_cache.png
+- 12_mla-memory.webp: https://sebastianraschka.com/images/books/llms-from-scratch/ch04-concepts/mla-memory.webp
+- 13_01_moe_layer.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/01_moe_layer.png
+- 13_03_switch_layer.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/03_switch_layer.png
+- 13_05_experts_learning.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/05_experts_learning.png
+- 13_02_moe_block.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/02_moe_block.png
+- 13_molae.png: https://arxiv.org/html/2503.23100v2/imgs/molae.png (the MoLAE figure in notebook 13. notebooks/images/latent_moe.png is a second local copy of the same figure.)
+- 14_gated-deltaproduct.webp: https://sebastianraschka.com/images/blog/2026/mistral-5-architecture-notes/gated-deltaproduct.webp
+- 14_gated-deltanet-memory.webp: https://sebastianraschka.com/images/books/llms-from-scratch/ch04-concepts/gated-deltanet-memory.webp
+- 15_mtp_overview.png: https://arxiv.org/html/2404.19737v1/img/main_fig_col.png (Figure 1 of Gloeckle et al., cropped to the top panel and scaled down)
+- 15_deepseek_mtp.png: https://arxiv.org/html/2412.19437v2/nextn.svg (Figure 3 of the DeepSeek-V3 report, converted from SVG to PNG)
+- 15_speculative_decoding.png: https://arxiv.org/html/2211.17192v2/figure1.png (Figure 1 of Leviathan et al.)
+- 16_mhc_residual_paradigms.png: https://arxiv.org/html/2512.24880v2/teaser_arch_comp.svg (Figure 1 of Xie et al., converted from SVG to PNG)
+- 16_hc_propagation_instability.png: https://arxiv.org/html/2512.24880v2/27b_forward_backward_gain.svg (Figure 3 of Xie et al., converted from SVG to PNG)
+- 17_engram_architecture.png: https://arxiv.org/e-print/2601.07372, figs/engram_arch.pdf (Figure 1 of Cheng et al., CC BY 4.0, converted from PDF to PNG)
+- 17_engram_offloading.png: https://arxiv.org/e-print/2601.07372, figs/Engram_system.pdf (Figure 2 of Cheng et al., CC BY 4.0, converted from PDF to PNG)
+- 17_engram_gating.png: https://arxiv.org/e-print/2601.07372, figs/visualization.pdf (Figure 7 of Cheng et al., CC BY 4.0, converted from PDF to PNG, empty space cropped)
+- 18_huginn_architecture.png: https://arxiv.org/e-print/2502.05171, figures/arch.pdf (Figure 2 of Geiping et al., converted from PDF to PNG, whitespace cropped)
+- 18_ouro_architecture.png: https://arxiv.org/e-print/2510.25741, figures/main_figure1_cropped.pdf (Figure 1 of Zhu et al., converted from PDF to PNG, cropped to training and inference panels)

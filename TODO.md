@@ -5,28 +5,28 @@ The aim is a portfolio project that shows LLM knowledge up to the current fronti
 ## 1. Modern architecture basics
 
 - [x] RMSNorm, SwiGLU and QK-norm (swap LayerNorm and GELU, compare against the current model)
-- [x] Multi-head latent attention (MLA), a follow-up to notebook 05 (notebook 11)
+- [x] Multi-head latent attention (MLA), a follow-up to notebook 06 (notebook 12)
 
 ## 2. Frontier architecture
 
 What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check the model cards and tech reports before writing each one. Notebooks in this order:
 
-- [x] Mixture of experts (notebook 12): router, top-k routed experts plus a shared expert, load balancing (Qwen4-35B-A3B uses 8 of 256 experts plus one shared, Mistral 5 uses 10 of 512 plus one shared)
-- [x] Latent and shortcut MoE (notebook 12): run the routed experts in a smaller latent dimension (Nemotron), and feed the router and routed experts the block input before attention so they run in parallel with it (Mistral 5)
-- [x] Linear attention (notebook 13): Gated DeltaNet (Qwen4), then Gated DeltaProduct (Mistral 5), which updates the memory several times per token. Build it up from plain linear attention, the delta rule and gating
-- [x] Hybrid stack and memory (notebook 13): mix linear and softmax attention layers (about 3 to 1 in Qwen4, 4 to 1 in Mistral 5 Nano) and plot KV-cache memory against context length for pure softmax, pure linear and the hybrid
-- [x] MQA with a sparse indexer (added to notebook 05 as sections 2.1 and 3.3): one KV head for all query heads, and a DeepSeek-style indexer that picks the positions to attend to (check how much notebook 05 already covers first)
-- [x] Multi-token prediction (notebook 14): parallel heads (Meta) and sequential modules (DeepSeek-V3), trained on a frozen model, plus speculative decoding with an acceptance rate
-- [x] Manifold-constrained hyper-connections (mHC), as in DeepSeek V4 (notebook 15): the stability problem, Sinkhorn-Knopp and the mHC layer. Attaching it to the model comes with the final combined model
-- [x] N-gram embeddings (notebook 16): hashed tables, hash heads, the Engram gate and offloading the tables to disk. Attaching the layer to the model comes with the final combined model (per-layer n-gram embedding parameters in Qwen4-35B-A3B)
-- [x] Looped LLM (notebook 17): reusing one block across several passes, parameters against FLOPs, input injection and step embeddings, early exit, and per-pass against shared KV cache
+- [x] Mixture of experts (notebook 13): router, top-k routed experts plus a shared expert, load balancing (Qwen4-35B-A3B uses 8 of 256 experts plus one shared, Mistral 5 uses 10 of 512 plus one shared)
+- [x] Latent and shortcut MoE (notebook 13): run the routed experts in a smaller latent dimension (Nemotron), and feed the router and routed experts the block input before attention so they run in parallel with it (Mistral 5)
+- [x] Linear attention (notebook 14): Gated DeltaNet (Qwen4), then Gated DeltaProduct (Mistral 5), which updates the memory several times per token. Build it up from plain linear attention, the delta rule and gating
+- [x] Hybrid stack and memory (notebook 14): mix linear and softmax attention layers (about 3 to 1 in Qwen4, 4 to 1 in Mistral 5 Nano) and plot KV-cache memory against context length for pure softmax, pure linear and the hybrid
+- [x] MQA with a sparse indexer (added to notebook 06 as sections 2.1 and 3.3): one KV head for all query heads, and a DeepSeek-style indexer that picks the positions to attend to (check how much notebook 06 already covers first)
+- [x] Multi-token prediction (notebook 15): parallel heads (Meta) and sequential modules (DeepSeek-V3), trained on a frozen model, plus speculative decoding with an acceptance rate
+- [x] Manifold-constrained hyper-connections (mHC), as in DeepSeek V4 (notebook 16): the stability problem, Sinkhorn-Knopp and the mHC layer. Attaching it to the model comes with the final combined model
+- [x] N-gram embeddings (notebook 17): hashed tables, hash heads, the Engram gate and offloading the tables to disk. Attaching the layer to the model comes with the final combined model (per-layer n-gram embedding parameters in Qwen4-35B-A3B)
+- [x] Looped LLM (notebook 18): reusing one block across several passes, parameters against FLOPs, input injection and step embeddings, early exit, and per-pass against shared KV cache
 - [x] Put it together: one small model with the best of the above, trained and compared against the base model
 
 ## 3. Training and evaluation basics
 
-- [x] Training loop done right: LR warmup and cosine decay, gradient accumulation, gradient clipping, mixed precision, `torch.compile` (check what notebooks 03 and 07 already do)
+- [x] Training loop done right: LR warmup and cosine decay, gradient accumulation, gradient clipping, mixed precision, `torch.compile` (check what notebooks 03 and 08 already do)
 - [x] Evaluation: perplexity on a held-out set plus a small benchmark (the eval notebooks are qualitative so far)
-- [ ] Tokenizer from scratch (BPE), since notebook 00 uses tiktoken
+- [x] Tokenizer from scratch (BPE), since notebook 00 uses tiktoken (notebook 05, in `01_foundations/`)
 
 ## 4. After pretraining
 

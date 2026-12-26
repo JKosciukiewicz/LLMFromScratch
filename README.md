@@ -9,29 +9,30 @@ Notebooks where we build a small GPT-style language model step by step and expla
 | [02 - Base LLM inference](notebooks/01_foundations/02_base_llm_eval.ipynb) | Loading the model and generating text with it |
 | [03 - Base LLM pretraining](notebooks/01_foundations/03_base_llm_pretraining.ipynb) | Training the model on a slice of Wikipedia |
 | [04 - Sampling strategies](notebooks/01_foundations/04_sampling_strategy.ipynb) | Greedy, temperature, top-k, top-p and min-p |
-| [05 - Improving attention mechanism efficiency](notebooks/02_efficiency/05_improving_attention.ipynb) | KV cache, grouped-query and multi-query attention, sliding window, sparse attention with a cheap indexer, and compressed sparse attention |
-| [06 - Improved LLM inference](notebooks/02_efficiency/06_improved_llm_eval.ipynb) | Generating text with the improved model: KV cache, fused attention and RoPE |
-| [07 - Improved LLM pretraining](notebooks/02_efficiency/07_improved_llm_pretraining.ipynb) | Training the improved model on the same slice of Wikipedia |
-| [08 - Pretraining on Project Gutenberg books](notebooks/02_efficiency/08_gutenberg_pretraining.ipynb) | Training a bigger version on thousands of books, on a Colab L4 GPU |
-| [09 - Gutenberg LLM inference](notebooks/02_efficiency/09_gutenberg_eval.ipynb) | Next-token guesses and text from the model trained on those books |
-| [10 - Improving LLM architecture](notebooks/03_frontier_architecture/10_improving_architecture.ipynb) | RMSNorm, SwiGLU and QK-norm, the parts recent LLMs changed |
-| [11 - Multi-head latent attention](notebooks/03_frontier_architecture/11_multi_head_latent_attention.ipynb) | Caching a small latent instead of the keys and values, with a memory comparison and decoupled RoPE |
-| [12 - Mixture of experts](notebooks/03_frontier_architecture/12_mixture_of_experts.ipynb) | A router, experts, a shared expert and a load balancing loss, plugged into the transformer block, then a latent version whose routed experts work in a smaller space, and a shortcut block where the router and routed experts read the input before attention |
-| [13 - Hybrid attention](notebooks/03_frontier_architecture/13_hybrid_attention.ipynb) | Linear attention as a fixed-size recurrent state, why the plain version breaks, then the delta rule, gating and Gated DeltaProduct (the Mistral 5 layer) built up step by step, and a hybrid stack of linear and softmax layers with a cache-memory comparison |
-| [14 - Multi-token prediction](notebooks/03_frontier_architecture/14_multi_token_prediction.ipynb) | Extra heads that predict several tokens ahead: independent parallel heads (Meta) and sequential modules (DeepSeek-V3), trained on a frozen model and compared at each offset, then used as the draft model in speculative decoding with an acceptance rate |
-| [15 - Manifold-constrained hyper-connections](notebooks/03_frontier_architecture/15_manifold_constrained_hyper_connections.ipynb) | Why a plain residual stream is stable, how hyper-connections widen it into several streams and lose that stability over depth, and how mHC restores it with doubly stochastic mixing matrices and the Sinkhorn-Knopp algorithm, then the mHC layer |
-| [16 - N-gram embeddings](notebooks/03_frontier_architecture/16_ngram_embeddings.ipynb) | Looking up vectors for short token sequences in hashed tables: table size, collisions and hash heads, the gate from DeepSeek's Engram, parameters against FLOPs, and keeping the tables on disk with a memory-mapped file |
-| [17 - Looped LLM](notebooks/03_frontier_architecture/17_looped_llm.ipynb) | Reusing the same transformer block across several passes: parameters against compute, input injection and step embeddings, early exit, and KV-cache size |
-| [18 - Frontier LLM pretraining](notebooks/03_frontier_architecture/18_frontier_llm_pretraining.ipynb) | Training the combined FrontierLLM (RMSNorm, SwiGLU, QK-norm, hybrid Gated DeltaProduct and MLA, latent MoE, mHC and gated n-gram embeddings) on Project Gutenberg books and English Wikipedia |
-| [19 - Frontier LLM inference](notebooks/03_frontier_architecture/19_frontier_llm_eval.ipynb) | Loading the trained FrontierLLM checkpoint, inspecting next-token probabilities and generating text with the hybrid cache |
-| [20 - Training loop](notebooks/04_training_and_eval/20_training_loop.ipynb) | LR warmup and cosine decay, weight decay groups, gradient accumulation, gradient clipping, mixed precision and `torch.compile` built step by step |
-| [21 - Evaluation](notebooks/04_training_and_eval/21_evaluation.ipynb) | Held-out perplexity, strided sliding-window perplexity, bits per byte, HellaSwag (`acc` and `acc_norm`) and LAMBADA across trained checkpoints |
+| [05 - Tokenizer from scratch (BPE)](notebooks/01_foundations/05_bpe_tokenizer.ipynb) | Byte pair encoding step by step: merging pairs, training on a short story, encoding and decoding, vocabulary size, and a check against `tiktoken` with GPT-2's vocabulary |
+| [06 - Improving attention mechanism efficiency](notebooks/02_efficiency/06_improving_attention.ipynb) | KV cache, grouped-query and multi-query attention, sliding window, sparse attention with a cheap indexer, and compressed sparse attention |
+| [07 - Improved LLM inference](notebooks/02_efficiency/07_improved_llm_eval.ipynb) | Generating text with the improved model: KV cache, fused attention and RoPE |
+| [08 - Improved LLM pretraining](notebooks/02_efficiency/08_improved_llm_pretraining.ipynb) | Training the improved model on the same slice of Wikipedia |
+| [09 - Pretraining on Project Gutenberg books](notebooks/02_efficiency/09_gutenberg_pretraining.ipynb) | Training a bigger version on thousands of books, on a Colab L4 GPU |
+| [10 - Gutenberg LLM inference](notebooks/02_efficiency/10_gutenberg_eval.ipynb) | Next-token guesses and text from the model trained on those books |
+| [11 - Improving LLM architecture](notebooks/03_frontier_architecture/11_improving_architecture.ipynb) | RMSNorm, SwiGLU and QK-norm, the parts recent LLMs changed |
+| [12 - Multi-head latent attention](notebooks/03_frontier_architecture/12_multi_head_latent_attention.ipynb) | Caching a small latent instead of the keys and values, with a memory comparison and decoupled RoPE |
+| [13 - Mixture of experts](notebooks/03_frontier_architecture/13_mixture_of_experts.ipynb) | A router, experts, a shared expert and a load balancing loss, plugged into the transformer block, then a latent version whose routed experts work in a smaller space, and a shortcut block where the router and routed experts read the input before attention |
+| [14 - Hybrid attention](notebooks/03_frontier_architecture/14_hybrid_attention.ipynb) | Linear attention as a fixed-size recurrent state, why the plain version breaks, then the delta rule, gating and Gated DeltaProduct (the Mistral 5 layer) built up step by step, and a hybrid stack of linear and softmax layers with a cache-memory comparison |
+| [15 - Multi-token prediction](notebooks/03_frontier_architecture/15_multi_token_prediction.ipynb) | Extra heads that predict several tokens ahead: independent parallel heads (Meta) and sequential modules (DeepSeek-V3), trained on a frozen model and compared at each offset, then used as the draft model in speculative decoding with an acceptance rate |
+| [16 - Manifold-constrained hyper-connections](notebooks/03_frontier_architecture/16_manifold_constrained_hyper_connections.ipynb) | Why a plain residual stream is stable, how hyper-connections widen it into several streams and lose that stability over depth, and how mHC restores it with doubly stochastic mixing matrices and the Sinkhorn-Knopp algorithm, then the mHC layer |
+| [17 - N-gram embeddings](notebooks/03_frontier_architecture/17_ngram_embeddings.ipynb) | Looking up vectors for short token sequences in hashed tables: table size, collisions and hash heads, the gate from DeepSeek's Engram, parameters against FLOPs, and keeping the tables on disk with a memory-mapped file |
+| [18 - Looped LLM](notebooks/03_frontier_architecture/18_looped_llm.ipynb) | Reusing the same transformer block across several passes: parameters against compute, input injection and step embeddings, early exit, and KV-cache size |
+| [19 - Frontier LLM pretraining](notebooks/03_frontier_architecture/19_frontier_llm_pretraining.ipynb) | Training the combined FrontierLLM (RMSNorm, SwiGLU, QK-norm, hybrid Gated DeltaProduct and MLA, latent MoE, mHC and gated n-gram embeddings) on Project Gutenberg books and English Wikipedia |
+| [20 - Frontier LLM inference](notebooks/03_frontier_architecture/20_frontier_llm_eval.ipynb) | Loading the trained FrontierLLM checkpoint, inspecting next-token probabilities and generating text with the hybrid cache |
+| [21 - Training loop](notebooks/04_training_and_eval/21_training_loop.ipynb) | LR warmup and cosine decay, weight decay groups, gradient accumulation, gradient clipping, mixed precision and `torch.compile` built step by step |
+| [22 - Evaluation](notebooks/04_training_and_eval/22_evaluation.ipynb) | Held-out perplexity, strided sliding-window perplexity, bits per byte, HellaSwag (`acc` and `acc_norm`) and LAMBADA across trained checkpoints |
 
 Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md). To be taught a topic step by step, ask your coding agent to "explain me" something (the [explain-me skill](.agents/skills/explain-me/SKILL.md)).
 
 ## Frontier model architecture
 
-The combined model in [model/frontier_llm.py](model/frontier_llm.py) and [notebook 18](notebooks/03_frontier_architecture/18_frontier_llm_pretraining.ipynb):
+The combined model in [model/frontier_llm.py](model/frontier_llm.py) and [notebook 19](notebooks/03_frontier_architecture/19_frontier_llm_pretraining.ipynb):
 
 <img src="notebooks/images/frontier_llm.png" alt="FrontierLLM architecture diagram" width="600">
 
@@ -39,53 +40,56 @@ The combined model in [model/frontier_llm.py](model/frontier_llm.py) and [notebo
 
 - Raschka, Sebastian. [*Build a Large Language Model (From Scratch)*](https://www.manning.com/books/build-a-large-language-model-from-scratch). Manning, 2024. ISBN 978-1633437166.
 - [rasbt/LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch), the code repository for the book (Apache 2.0).
-- Shazeer, Noam. [*GLU Variants Improve Transformer*](https://arxiv.org/abs/2002.05202). 2020. The SwiGLU feed forward block in notebook 10.
-- Raschka, Sebastian. [MLA chapter of LLMs-from-scratch](https://sebastianraschka.com/llms-from-scratch/ch04/05_mla/), the explanation and KV-cache figure in notebook 11.
-- [Multi-head Latent Attention](https://planetbanatt.net/articles/mla.html), an article on planetbanatt.net with small experiments, used for the text and numbers in notebook 11. Its KV-cache figure comes from NVIDIA's blog post [Mastering LLM Techniques: Inference Optimization](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/).
-- Hugging Face. [Mixture of Experts Explained](https://huggingface.co/blog/moe), the explanation and figures in notebook 12. The figures come from the Outrageously Large Neural Networks, GShard, Switch Transformers and ST-MoE papers.
-- Fedus, Zoph and Shazeer. [*Switch Transformers*](https://arxiv.org/abs/2101.03961). 2021. The load balancing loss in notebook 12.
-- Dai et al. [*DeepSeekMoE*](https://arxiv.org/abs/2401.06066). 2024. The shared expert in notebook 12.
-- Shazeer, Noam. [*Fast Transformer Decoding: One Write-Head Is All You Need*](https://arxiv.org/abs/1911.02150). 2019. Multi-query attention in notebook 05.
-- DeepSeek-AI. [*DeepSeek-V3.2*](https://arxiv.org/abs/2512.02556). 2025. The lightning indexer in notebook 05.
-- Katharopoulos, Vyas, Pappas and Fleuret. [*Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention*](https://arxiv.org/abs/2006.16236). 2020. The recurrent form of linear attention in notebook 13.
-- Schlag, Irie and Schmidhuber. [*Linear Transformers Are Secretly Fast Weight Programmers*](https://arxiv.org/abs/2102.11174). 2021. The delta rule update in notebook 13.
-- Yang, Wang, Zhang, Shen and Kim. [*Parallelizing Linear Transformers with the Delta Rule over Sequence Length*](https://arxiv.org/abs/2406.06484). 2024. The DeltaNet layer in notebook 13.
-- Raschka, Sebastian. [Mistral 5 Architecture Notes](https://sebastianraschka.com/blog/2026/mistral-5-architecture-notes.html). 2026. The shortcut MoE wiring in notebook 12, and the Gated DeltaProduct figure, layer description and layer counts in notebook 13. His [Gated DeltaNet page](https://sebastianraschka.com/llms-from-scratch/ch04/08_deltanet/) is the source of the cache-memory figure in notebook 13.
-- Yang, Kautz and Hatamizadeh. [*Gated Delta Networks: Improving Mamba2 with Delta Rule*](https://arxiv.org/abs/2412.06464). 2025. The gate in notebook 13.
-- Siems et al. [*DeltaProduct: Improving State-Tracking in Linear RNNs via Householder Products*](https://arxiv.org/abs/2502.10297). 2025. The multi-step update in notebook 13.
-- Qwen. [*Qwen3-Next: Towards Ultimate Training & Inference Efficiency*](https://www.alibabacloud.com/blog/602580). 2025. The 3 to 1 layer mix in notebook 13.
-- Gloeckle et al. [*Better & Faster Large Language Models via Multi-token Prediction*](https://arxiv.org/abs/2404.19737). 2024. The parallel heads in notebook 14.
-- DeepSeek-AI. [*DeepSeek-V3 Technical Report*](https://arxiv.org/abs/2412.19437). 2024. The sequential MTP modules and the loss in notebook 14.
-- Leviathan, Kalman and Matias. [*Fast Inference from Transformers via Speculative Decoding*](https://arxiv.org/abs/2211.17192). 2022. The draft and verify scheme in notebook 14.
-- Zhu et al. [*Hyper-Connections*](https://arxiv.org/abs/2409.19606). 2024. The multi-stream residual in notebook 15.
-- Xie et al. [*mHC: Manifold-Constrained Hyper-Connections*](https://arxiv.org/abs/2512.24880). 2025. The doubly stochastic constraint, the Sinkhorn-Knopp projection and the gain measure in notebook 15, and two of its figures.
-- He et al. [*Identity Mappings in Deep Residual Networks*](https://arxiv.org/abs/1603.05027). 2016. The identity mapping property in notebook 15.
-- Cheng et al. [*Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models*](https://arxiv.org/abs/2601.07372). 2026 (CC BY 4.0). The hashed n-gram tables, the gate and the offloading idea in notebook 16, and its three figures.
-- Qwen Team. [*On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability*](https://arxiv.org/abs/2608.30320). 2026. The n-gram layer placement and table size quoted in notebook 16.
-- Dehghani et al. [*Universal Transformers*](https://arxiv.org/abs/1807.03819). 2018. Weight sharing across depth and step embeddings in notebook 17.
-- Geiping et al. [*Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach*](https://arxiv.org/abs/2502.05171). 2025. Input injection, early exit, shared KV caching (Huginn) and Figure 2 in notebook 17.
-- Zhu et al. [*Scaling Latent Reasoning via Looped Language Models*](https://arxiv.org/abs/2510.25741). 2025. Ouro's adaptive exit gate, real-world notes and Figure 1 in notebook 17.
-- Mistral. [Mistral5-NemoChonk-Preview](https://github.com/mistral/Mistral5-NemoChonk-Preview), `gdp.py` (Apache 2.0). How the layer produces its gates and where the norm sits in notebook 13.
-- Liu et al. [*MoLAE: Mixture of Latent Experts for Parameter-Efficient Language Models*](https://arxiv.org/abs/2503.23100). 2025. The latent MoE figure in notebook 12.
-- NVIDIA. [*Nemotron 3 Super*](https://arxiv.org/abs/2604.12374). 2026. The explanation of latent MoE in notebook 12.
-- [sedthh/gutenberg_english](https://huggingface.co/datasets/sedthh/gutenberg_english), the Project Gutenberg books used to train the model in notebook 08.
+- Shazeer, Noam. [*GLU Variants Improve Transformer*](https://arxiv.org/abs/2002.05202). 2020. The SwiGLU feed forward block in notebook 11.
+- Raschka, Sebastian. [MLA chapter of LLMs-from-scratch](https://sebastianraschka.com/llms-from-scratch/ch04/05_mla/), the explanation and KV-cache figure in notebook 12.
+- [Multi-head Latent Attention](https://planetbanatt.net/articles/mla.html), an article on planetbanatt.net with small experiments, used for the text and numbers in notebook 12. Its KV-cache figure comes from NVIDIA's blog post [Mastering LLM Techniques: Inference Optimization](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/).
+- Hugging Face. [Mixture of Experts Explained](https://huggingface.co/blog/moe), the explanation and figures in notebook 13. The figures come from the Outrageously Large Neural Networks, GShard, Switch Transformers and ST-MoE papers.
+- Fedus, Zoph and Shazeer. [*Switch Transformers*](https://arxiv.org/abs/2101.03961). 2021. The load balancing loss in notebook 13.
+- Dai et al. [*DeepSeekMoE*](https://arxiv.org/abs/2401.06066). 2024. The shared expert in notebook 13.
+- Shazeer, Noam. [*Fast Transformer Decoding: One Write-Head Is All You Need*](https://arxiv.org/abs/1911.02150). 2019. Multi-query attention in notebook 06.
+- DeepSeek-AI. [*DeepSeek-V3.2*](https://arxiv.org/abs/2512.02556). 2025. The lightning indexer in notebook 06.
+- Katharopoulos, Vyas, Pappas and Fleuret. [*Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention*](https://arxiv.org/abs/2006.16236). 2020. The recurrent form of linear attention in notebook 14.
+- Schlag, Irie and Schmidhuber. [*Linear Transformers Are Secretly Fast Weight Programmers*](https://arxiv.org/abs/2102.11174). 2021. The delta rule update in notebook 14.
+- Yang, Wang, Zhang, Shen and Kim. [*Parallelizing Linear Transformers with the Delta Rule over Sequence Length*](https://arxiv.org/abs/2406.06484). 2024. The DeltaNet layer in notebook 14.
+- Raschka, Sebastian. [Mistral 5 Architecture Notes](https://sebastianraschka.com/blog/2026/mistral-5-architecture-notes.html). 2026. The shortcut MoE wiring in notebook 13, and the Gated DeltaProduct figure, layer description and layer counts in notebook 14. His [Gated DeltaNet page](https://sebastianraschka.com/llms-from-scratch/ch04/08_deltanet/) is the source of the cache-memory figure in notebook 14.
+- Yang, Kautz and Hatamizadeh. [*Gated Delta Networks: Improving Mamba2 with Delta Rule*](https://arxiv.org/abs/2412.06464). 2025. The gate in notebook 14.
+- Siems et al. [*DeltaProduct: Improving State-Tracking in Linear RNNs via Householder Products*](https://arxiv.org/abs/2502.10297). 2025. The multi-step update in notebook 14.
+- Qwen. [*Qwen3-Next: Towards Ultimate Training & Inference Efficiency*](https://www.alibabacloud.com/blog/602580). 2025. The 3 to 1 layer mix in notebook 14.
+- Gloeckle et al. [*Better & Faster Large Language Models via Multi-token Prediction*](https://arxiv.org/abs/2404.19737). 2024. The parallel heads in notebook 15.
+- DeepSeek-AI. [*DeepSeek-V3 Technical Report*](https://arxiv.org/abs/2412.19437). 2024. The sequential MTP modules and the loss in notebook 15.
+- Leviathan, Kalman and Matias. [*Fast Inference from Transformers via Speculative Decoding*](https://arxiv.org/abs/2211.17192). 2022. The draft and verify scheme in notebook 15.
+- Zhu et al. [*Hyper-Connections*](https://arxiv.org/abs/2409.19606). 2024. The multi-stream residual in notebook 16.
+- Xie et al. [*mHC: Manifold-Constrained Hyper-Connections*](https://arxiv.org/abs/2512.24880). 2025. The doubly stochastic constraint, the Sinkhorn-Knopp projection and the gain measure in notebook 16, and two of its figures.
+- He et al. [*Identity Mappings in Deep Residual Networks*](https://arxiv.org/abs/1603.05027). 2016. The identity mapping property in notebook 16.
+- Cheng et al. [*Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models*](https://arxiv.org/abs/2601.07372). 2026 (CC BY 4.0). The hashed n-gram tables, the gate and the offloading idea in notebook 17, and its three figures.
+- Qwen Team. [*On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability*](https://arxiv.org/abs/2608.30320). 2026. The n-gram layer placement and table size quoted in notebook 17.
+- Dehghani et al. [*Universal Transformers*](https://arxiv.org/abs/1807.03819). 2018. Weight sharing across depth and step embeddings in notebook 18.
+- Geiping et al. [*Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach*](https://arxiv.org/abs/2502.05171). 2025. Input injection, early exit, shared KV caching (Huginn) and Figure 2 in notebook 18.
+- Zhu et al. [*Scaling Latent Reasoning via Looped Language Models*](https://arxiv.org/abs/2510.25741). 2025. Ouro's adaptive exit gate, real-world notes and Figure 1 in notebook 18.
+- Mistral. [Mistral5-NemoChonk-Preview](https://github.com/mistral/Mistral5-NemoChonk-Preview), `gdp.py` (Apache 2.0). How the layer produces its gates and where the norm sits in notebook 14.
+- Liu et al. [*MoLAE: Mixture of Latent Experts for Parameter-Efficient Language Models*](https://arxiv.org/abs/2503.23100). 2025. The latent MoE figure in notebook 13.
+- NVIDIA. [*Nemotron 3 Super*](https://arxiv.org/abs/2604.12374). 2026. The explanation of latent MoE in notebook 13.
+- [sedthh/gutenberg_english](https://huggingface.co/datasets/sedthh/gutenberg_english), the Project Gutenberg books used to train the model in notebook 09.
 - [Project Gutenberg](https://www.gutenberg.org), where those books come from.
 - [manu/project_gutenberg](https://huggingface.co/datasets/manu/project_gutenberg), a Project Gutenberg dataset on Hugging Face.
-- [wikimedia/wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), the English Wikipedia dataset used in notebooks 03, 07 and 18.
-- Goyal et al. [*Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour*](https://arxiv.org/abs/1706.02677). 2017. Linear learning rate warmup in notebook 20.
-- Liu et al. [*On the Variance of the Adaptive Learning Rate and Beyond*](https://arxiv.org/abs/1908.03265). 2019. Early Adam variance and warmup justification in notebook 20.
-- Loshchilov and Hutter. [*SGDR: Stochastic Gradient Descent with Warm Restarts*](https://arxiv.org/abs/1608.03983). 2016. Cosine learning rate decay in notebook 20.
-- Loshchilov and Hutter. [*Decoupled Weight Decay Regularization*](https://arxiv.org/abs/1711.05101). 2017. AdamW and decoupled weight decay in notebook 20.
-- McCandlish et al. [*An Empirical Model of Large-Batch Training*](https://arxiv.org/abs/1812.06162). 2018. Critical batch size and gradient accumulation motivation in notebook 20.
-- Pascanu, Mikolov and Bengio. [*On the Difficulty of Training Recurrent Neural Networks*](https://arxiv.org/abs/1211.5063). 2013. Global gradient norm clipping in notebook 20.
-- Zhang et al. [*Why Gradient Clipping Accelerates Training: A Theoretical Justification for Adaptivity*](https://arxiv.org/abs/1905.11881). 2019. Relaxed smoothness and why clipping speeds up training in notebook 20.
-- Micikevicius et al. [*Mixed Precision Training*](https://arxiv.org/abs/1710.03740). 2017. FP16 training, FP32 master weights and loss scaling in notebook 20.
-- Kalamkar et al. [*A Study of BFLOAT16 for Deep Learning Training*](https://arxiv.org/abs/1905.12322). 2019. Why `bfloat16` avoids loss scaling in notebook 20.
-- Ansel et al. [*PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation*](https://doi.org/10.1145/3620665.3640366). ASPLOS 2024. TorchDynamo and TorchInductor behind `torch.compile` in notebook 20.
-- Press, Smith and Lewis. [*Shortformer: Better Language Modeling using Shorter Inputs*](https://arxiv.org/abs/2012.15832). ACL 2021. Sliding-window perplexity evaluation in notebook 21.
-- Gao et al. [*The Pile: An 800GB Dataset of Diverse Text for Language Modeling*](https://arxiv.org/abs/2101.00027). 2020. Bits per byte (BPB) metric in notebook 21.
-- Zellers et al. [*HellaSwag: Can a Machine Really Finish Your Sentence?*](https://arxiv.org/abs/1905.07830). ACL 2019. Commonsense completion benchmark in notebook 21.
-- Biderman et al. [*Lessons from the Trenches on Reproducible Evaluation of Language Models*](https://arxiv.org/abs/2405.14782). 2024. Log-likelihood multiple-choice scoring and length normalization (`acc` vs `acc_norm`) in notebook 21.
-- Paperno et al. [*The LAMBADA dataset: Word prediction requiring a broad discourse context*](https://arxiv.org/abs/1606.06031). ACL 2016. Broad-context final-word prediction benchmark in notebook 21.
+- [wikimedia/wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), the English Wikipedia dataset used in notebooks 03, 08 and 19.
+- Goyal et al. [*Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour*](https://arxiv.org/abs/1706.02677). 2017. Linear learning rate warmup in notebook 21.
+- Liu et al. [*On the Variance of the Adaptive Learning Rate and Beyond*](https://arxiv.org/abs/1908.03265). 2019. Early Adam variance and warmup justification in notebook 21.
+- Loshchilov and Hutter. [*SGDR: Stochastic Gradient Descent with Warm Restarts*](https://arxiv.org/abs/1608.03983). 2016. Cosine learning rate decay in notebook 21.
+- Loshchilov and Hutter. [*Decoupled Weight Decay Regularization*](https://arxiv.org/abs/1711.05101). 2017. AdamW and decoupled weight decay in notebook 21.
+- McCandlish et al. [*An Empirical Model of Large-Batch Training*](https://arxiv.org/abs/1812.06162). 2018. Critical batch size and gradient accumulation motivation in notebook 21.
+- Pascanu, Mikolov and Bengio. [*On the Difficulty of Training Recurrent Neural Networks*](https://arxiv.org/abs/1211.5063). 2013. Global gradient norm clipping in notebook 21.
+- Zhang et al. [*Why Gradient Clipping Accelerates Training: A Theoretical Justification for Adaptivity*](https://arxiv.org/abs/1905.11881). 2019. Relaxed smoothness and why clipping speeds up training in notebook 21.
+- Micikevicius et al. [*Mixed Precision Training*](https://arxiv.org/abs/1710.03740). 2017. FP16 training, FP32 master weights and loss scaling in notebook 21.
+- Kalamkar et al. [*A Study of BFLOAT16 for Deep Learning Training*](https://arxiv.org/abs/1905.12322). 2019. Why `bfloat16` avoids loss scaling in notebook 21.
+- Ansel et al. [*PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation*](https://doi.org/10.1145/3620665.3640366). ASPLOS 2024. TorchDynamo and TorchInductor behind `torch.compile` in notebook 21.
+- Press, Smith and Lewis. [*Shortformer: Better Language Modeling using Shorter Inputs*](https://arxiv.org/abs/2012.15832). ACL 2021. Sliding-window perplexity evaluation in notebook 22.
+- Gao et al. [*The Pile: An 800GB Dataset of Diverse Text for Language Modeling*](https://arxiv.org/abs/2101.00027). 2020. Bits per byte (BPB) metric in notebook 22.
+- Zellers et al. [*HellaSwag: Can a Machine Really Finish Your Sentence?*](https://arxiv.org/abs/1905.07830). ACL 2019. Commonsense completion benchmark in notebook 22.
+- Biderman et al. [*Lessons from the Trenches on Reproducible Evaluation of Language Models*](https://arxiv.org/abs/2405.14782). 2024. Log-likelihood multiple-choice scoring and length normalization (`acc` vs `acc_norm`) in notebook 22.
+- Paperno et al. [*The LAMBADA dataset: Word prediction requiring a broad discourse context*](https://arxiv.org/abs/1606.06031). ACL 2016. Broad-context final-word prediction benchmark in notebook 22.
+- Sennrich, Haddow and Birch. [*Neural Machine Translation of Rare Words with Subword Units*](https://arxiv.org/abs/1508.07909). ACL 2016. Byte pair encoding in notebook 05.
+- Radford et al. [*Language Models are Unsupervised Multitask Learners*](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf). 2019. Byte-level BPE in notebook 05.
+- [openai/tiktoken](https://github.com/openai/tiktoken) (MIT). The GPT-2 split pattern and vocabulary in notebook 05.
 
-Notebook 00 is based on chapter 2, with extra material on position embeddings, and notebook 01 on chapter 3. The attention figures in notebooks 05 and 13, the Gated DeltaProduct and cache-memory figures in notebook 13 and the KV-cache memory figure in notebook 11 are by Sebastian Raschka. They come from the repository's [chapter 4 bonus material](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04) and, for compressed attention, his [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/csa-hca/). The figures in notebook 12 are from the Hugging Face blog post [Mixture of Experts Explained](https://huggingface.co/blog/moe), which takes them from the papers named above. The latent MoE figure in notebook 12 is from the MoLAE paper. The figures in notebook 14 are from the multi-token prediction paper (Gloeckle et al.), the DeepSeek-V3 report and the speculative decoding paper (Leviathan et al.), all named above. The figures in notebook 15 are from the mHC paper (Xie et al.). The figures in notebook 16 are from the Engram paper (Cheng et al.). The figures in notebook 17 are from the Huginn paper (Geiping et al.) and the Ouro paper (Zhu et al.).
+Notebook 00 is based on chapter 2, with extra material on position embeddings, and notebook 01 on chapter 3. The attention figures in notebooks 06 and 14, the Gated DeltaProduct and cache-memory figures in notebook 14 and the KV-cache memory figure in notebook 12 are by Sebastian Raschka. They come from the repository's [chapter 4 bonus material](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04) and, for compressed attention, his [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/csa-hca/). The figures in notebook 13 are from the Hugging Face blog post [Mixture of Experts Explained](https://huggingface.co/blog/moe), which takes them from the papers named above. The latent MoE figure in notebook 13 is from the MoLAE paper. The figures in notebook 15 are from the multi-token prediction paper (Gloeckle et al.), the DeepSeek-V3 report and the speculative decoding paper (Leviathan et al.), all named above. The figures in notebook 16 are from the mHC paper (Xie et al.). The figures in notebook 17 are from the Engram paper (Cheng et al.). The figures in notebook 18 are from the Huginn paper (Geiping et al.) and the Ouro paper (Zhu et al.).
