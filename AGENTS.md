@@ -23,6 +23,8 @@ Applies to notebook text, the README and other prose.
 
 - The reader is a software engineer with basic ML knowledge.
 - Keep the language relaxed and the explanations clear and easy to follow.
+- In notebooks, write in the first person ("I train", "I compare"), since the user built them. "We" is fine when walking the reader through something.
+- Explain an idea in plain words before its formula, and define a term or abbreviation when it first appears.
 - Always run the humanizer skill (`/humanizer:humanizer` in Claude Code) on any description, explanation or other prose you write, before you hand it over. Without the skill, write plain sentences and avoid filler, hype, "not X but Y" contrasts, forced groups of three, decorative bold and em dashes.
 
 ## Notebook structure
@@ -40,7 +42,17 @@ Use markdown heading levels as below, so sections collapse.
 - Topic sections are numbered: `## 1. Title`, `## 2. Title`, then `### 1.1 Title` and `#### 1.1.1 Title`.
 - `## Summary` comes last.
 - Keep the introduction and summary short.
-- End the summary on its last point. Don't point to the next notebook or topic.
+- End the summary on its last point. Don't point to the next notebook or topic, there or anywhere else ("Next up is attention", "the inference notebook takes it from there"). Links back to earlier notebooks are fine.
+- A finished notebook has no `## Plan` section or other outline. If you wrote one as a guide while building, delete it at the end.
+- After a result that needs explaining, add a short markdown cell that says what the numbers show.
+
+## Before a notebook is done
+
+Read it from top to bottom and check that:
+
+- no working text is left: notes to self ("using this to fix experiment 4"), questions or suggestions to the user ("should we add X next?"), task instructions, empty markdown cells
+- the text matches the code: shapes, sample sizes, what a cell prints
+- every number and claim in the text matches the saved outputs, including the ones in the summary
 
 ## Notebook code
 
