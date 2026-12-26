@@ -45,7 +45,8 @@ Use markdown heading levels as below, so sections collapse.
 ## Notebook code
 
 - Every notebook has to run both locally and in Google Colab.
-- If a notebook needs files from this repo or data, add the Colab setup to the first code cell, as in [notebooks/02_base_llm_eval.ipynb](notebooks/02_base_llm_eval.ipynb). The repo is private, so read the token from the Colab secret `GITHUB_TOKEN` and never write it in a file.
+- Notebooks live in chapter subfolders under `notebooks/` (`01_foundations/`, `02_efficiency/`, `03_frontier_architecture/`, etc.), keeping global `NN_` numbering and shared images in `notebooks/images/`.
+- If a notebook needs files from this repo or data, add the Colab setup to the first code cell, as in [notebooks/01_foundations/02_base_llm_eval.ipynb](notebooks/01_foundations/02_base_llm_eval.ipynb). The repo is private, so read the token from the Colab secret `GITHUB_TOKEN` and never write it in a file.
 - `data/` is gitignored, so download any data in the setup. `notebooks/images/` is tracked in git, but images loaded from it don't show in Colab.
 - Pick the device in this order: cuda, mps, cpu.
 - Add a `tqdm` progress bar (`from tqdm.auto import tqdm`) to slow loops that show no progress. Leave the existing dataset and dataloader output as it is.
