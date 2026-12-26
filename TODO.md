@@ -25,7 +25,7 @@ What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check
 ## 3. Training and evaluation basics
 
 - [x] Training loop done right: LR warmup and cosine decay, gradient accumulation, gradient clipping, mixed precision, `torch.compile` (check what notebooks 03 and 07 already do)
-- [ ] Evaluation: perplexity on a held-out set plus a small benchmark (the eval notebooks are qualitative so far)
+- [x] Evaluation: perplexity on a held-out set plus a small benchmark (the eval notebooks are qualitative so far)
 - [ ] Tokenizer from scratch (BPE), since notebook 00 uses tiktoken
 
 ## 4. After pretraining

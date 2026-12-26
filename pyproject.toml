@@ -11,4 +11,5 @@ dependencies = [
     "tiktoken>=0.14.0",
     "torch>=2.15.0",
     "tqdm>=4.70.1",
+    "transformers>=4.40.0",
 ]
