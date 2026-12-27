@@ -30,7 +30,7 @@ What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check
 
 ## 4. After pretraining
 
-- [ ] Instruction fine-tuning (SFT): chat template, loss masking on the prompt, small dataset
+- [x] Instruction fine-tuning (SFT, notebook 23): chat template, loss masking on the prompt, small dataset
 - [ ] LoRA and QLoRA
 - [ ] Preference tuning (DPO)
 - [ ] Reasoning (GRPO-style training on top of the SFT model)
