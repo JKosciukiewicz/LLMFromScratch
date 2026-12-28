@@ -31,9 +31,11 @@ What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check
 ## 4. After pretraining
 
 - [x] Instruction fine-tuning (SFT, notebook 23): chat template, loss masking on the prompt, small dataset
-- [ ] LoRA and QLoRA
+- [x] LoRA and DoRA (notebook 24)
+- [ ] QLoRA
 - [ ] Preference tuning (DPO)
 - [ ] Reasoning (GRPO-style training on top of the SFT model)
+- [ ] Representation engineering and directional ablation ("abliteration") ([Zou et al., 2023](https://arxiv.org/abs/2310.01405); [Arditi et al., 2024](https://arxiv.org/abs/2406.11717)): finding linear behavior directions in the residual stream via difference-in-means, inference-time activation steering, and permanent directional ablation via weight orthogonalization
 
 ## 5. Engineering
 
@@ -42,7 +44,13 @@ What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check
 - [ ] Quantization: simulate block-scaled 4-bit weights (MXFP4, as in the Mistral 5 experts) and show the memory saving against the quality loss
 - [ ] Scaling laws and Chinchilla-optimal sizing ([Hoffmann et al., 2022](https://arxiv.org/abs/2203.15556)): matching parameter count to dataset size (tokens) for a fixed compute budget (~20 tokens per parameter, isoFLOP curves), sizing depth/width/heads for a target parameter count, and small scaling-law runs across a few model sizes
 
-## 6. Portfolio polish
+## 6. Diffusion LLMs
+
+Non-autoregressive text generation via masked discrete diffusion:
+
+- [ ] Masked diffusion LLM from scratch ([Sahoo et al., 2024](https://arxiv.org/abs/2406.07524); [Nie et al., 2025](https://arxiv.org/abs/2502.09992)): bidirectional attention without a causal mask, random-ratio forward masking, masked denoising loss (MDLM / LLaDA), reverse iterative unmasking with confidence-based remasking, and speed vs quality against autoregressive decoding
+
+## 7. Portfolio polish
 
 - [ ] README with a short "what this covers" map from each notebook to the real model feature it mirrors
 - [ ] One results table comparing the models from the notebooks (params, active params, perplexity, tokens/s, memory)

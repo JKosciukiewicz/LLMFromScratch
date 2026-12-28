@@ -27,3 +27,6 @@ Local backup of the images that the notebooks load from other sites. The noteboo
 - 17_engram_gating.png: https://arxiv.org/e-print/2601.07372, figs/visualization.pdf (Figure 7 of Cheng et al., CC BY 4.0, converted from PDF to PNG, empty space cropped)
 - 18_huginn_architecture.png: https://arxiv.org/e-print/2502.05171, figures/arch.pdf (Figure 2 of Geiping et al., converted from PDF to PNG, whitespace cropped)
 - 18_ouro_architecture.png: https://arxiv.org/e-print/2510.25741, figures/main_figure1_cropped.pdf (Figure 1 of Zhu et al., converted from PDF to PNG, cropped to training and inference panels)
+- 24_lora_vs_full.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/appendix-e_compressed/lora-1.webp (Regular fine-tuning vs LoRA, Sebastian Raschka)
+- 24_lora_wrapper.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/appendix-e_compressed/lora-3.webp (LoRA parallel path beside frozen weights, Sebastian Raschka)
+- 24_dora_paper.png: https://substack-post-media.s3.amazonaws.com/public/images/a273632c-9434-43d1-9156-fb6d58a1a26e_1600x1137.png (Annotated DoRA figure from Liu et al., 2024, via Sebastian Raschka's LoRA and DoRA from Scratch)

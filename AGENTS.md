@@ -23,7 +23,7 @@ Applies to notebook text, the README and other prose.
 
 - The reader is a software engineer with basic ML knowledge.
 - Keep the language relaxed and the explanations clear and easy to follow.
-- In notebooks, write in the first person ("I train", "I compare"), since the user built them. "We" is fine when walking the reader through something.
+- Keep cell descriptions neutral and objective ("all base weights are frozen", "two metrics are measured side by side") instead of first-person narration ("I train", "I measure").
 - Explain an idea in plain words before its formula, and define a term or abbreviation when it first appears.
 - Always run the humanizer skill (`/humanizer:humanizer` in Claude Code) on any description, explanation or other prose you write, before you hand it over. Without the skill, write plain sentences and avoid filler, hype, "not X but Y" contrasts, forced groups of three, decorative bold and em dashes.
 
