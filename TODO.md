@@ -32,7 +32,7 @@ What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check
 
 - [x] Instruction fine-tuning (SFT, notebook 23): chat template, loss masking on the prompt, small dataset
 - [x] LoRA and DoRA (notebook 24)
-- [ ] QLoRA
+- [ ] QLoRA [skip for now, finish after quantization notebook] 
 - [ ] Preference tuning (DPO)
 - [ ] Reasoning (GRPO-style training on top of the SFT model)
 - [ ] Representation engineering and directional ablation ("abliteration") ([Zou et al., 2023](https://arxiv.org/abs/2310.01405); [Arditi et al., 2024](https://arxiv.org/abs/2406.11717)): finding linear behavior directions in the residual stream via difference-in-means, inference-time activation steering, and permanent directional ablation via weight orthogonalization

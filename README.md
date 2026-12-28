@@ -29,6 +29,7 @@ Notebooks where we build a small GPT-style language model step by step and expla
 | [22 - Evaluation](notebooks/04_training_and_eval/22_evaluation.ipynb) | Held-out perplexity, strided sliding-window perplexity, bits per byte, HellaSwag (`acc` and `acc_norm`) and LAMBADA across trained checkpoints |
 | [23 - Instruction fine-tuning (SFT)](notebooks/05_post_training/23_instruction_fine_tuning.ipynb) | Turning pretrained GPT-2 into an instruction-following model: prompt templates, dynamic padding, prompt loss masking with `-100`, fine-tuning and before/after checks |
 | [24 - LoRA and DoRA](notebooks/05_post_training/24_LoRA.ipynb) | Low-rank adaptation (LoRA) and weight-decomposed LoRA (DoRA) from scratch on GPT-2: freezing base weights, adapter training on instructions, zero-overhead merging, and comparison against full SFT |
+| [25 - Memory, FLOPs and activation checkpointing](notebooks/06_engineering/25_memory_and_flops.ipynb) | Breaking down training memory (weights, gradients, optimizer states and saved activations), counting forward and backward FLOPs against PyTorch's profiler, and trading compute for memory with activation checkpointing |
 
 Conventions for writing and editing the notebooks are in [AGENTS.md](AGENTS.md). To be taught a topic step by step, ask your coding agent to "explain me" something (the [explain-me skill](.agents/skills/explain-me/SKILL.md)).
 

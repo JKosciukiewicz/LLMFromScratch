@@ -9,7 +9,7 @@ KV cache
 - MultiHeadAttention keeps the keys and values of earlier tokens, so they're computed only once.
 - The cache is allocated once for context_length tokens and filled slot by slot.
 - reset_cache() empties it before a new text.
-- use_cache is passed from BaseLLM through TransformerBlock to the attention.
+- use_cache is passed from ImprovedLLM through TransformerBlock to the attention.
 - generate_text_sample reads the whole prompt first, then only the newest token. Past
   context_length the window slides, so the cache is rebuilt at every step.
 
@@ -21,7 +21,7 @@ Fused attention
 RoPE (rotary position embedding, explained in notebook 00)
 - Queries and keys are rotated by an angle that depends on the token's position, so attention
   sees how far apart two tokens are. Values are not rotated.
-- The learned position_embedding is gone. BaseLLM adds no position information of its own.
+- The learned position_embedding is gone. ImprovedLLM adds no position information of its own.
 - New tokens are rotated by their position after the cached ones, and the cache stores rotated keys.
 - With an odd head_dim (765 / 5 = 153 in notebook 03), the last number of each head isn't rotated.
 
@@ -31,7 +31,7 @@ Sampling (notebook 04 explains it)
 
 Other
 - transformer_blocks is a ModuleList instead of Sequential, so that use_cache can be passed in.
-- BaseLLM.forward(return_hidden=True) also returns the vectors that go into the output head.
+- ImprovedLLM.forward(return_hidden=True) also returns the vectors that go into the output head.
   Multi-token prediction (notebook 15) needs them.
 
 The model has no position_embedding.weight, so a base_llm checkpoint doesn't load as it is and
@@ -216,7 +216,7 @@ class TransformerBlock(nn.Module):
 
 
 # The full model: token IDs go in, a score for every possible next token comes out
-class BaseLLM(nn.Module):
+class ImprovedLLM(nn.Module):
     def __init__(self, config):
         super().__init__()
         # One learned vector per word piece in the vocabulary
@@ -312,7 +312,7 @@ def main():
     }
 
     torch.manual_seed(123)  # same random weights every run
-    model = BaseLLM(BASE_CONFIG)
+    model = ImprovedLLM(BASE_CONFIG)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
     model.eval()  # disable dropout
