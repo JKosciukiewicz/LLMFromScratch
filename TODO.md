@@ -39,7 +39,7 @@ What the latest open models actually ship (Qwen4, DeepSeek V4, Mistral 5). Check
 
 ## 5. Engineering
 
-- [ ] Memory and FLOPs counting, activation checkpointing
+- [x] Memory and FLOPs counting, activation checkpointing
 - [ ] Parameter deactivation and offloading
 - [ ] Quantization: simulate block-scaled 4-bit weights (MXFP4, as in the Mistral 5 experts) and show the memory saving against the quality loss
 - [ ] Scaling laws and Chinchilla-optimal sizing ([Hoffmann et al., 2022](https://arxiv.org/abs/2203.15556)): matching parameter count to dataset size (tokens) for a fixed compute budget (~20 tokens per parameter, isoFLOP curves), sizing depth/width/heads for a target parameter count, and small scaling-law runs across a few model sizes
