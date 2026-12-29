@@ -30,3 +30,6 @@ Local backup of the images that the notebooks load from other sites. The noteboo
 - 24_lora_vs_full.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/appendix-e_compressed/lora-1.webp (Regular fine-tuning vs LoRA, Sebastian Raschka)
 - 24_lora_wrapper.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/appendix-e_compressed/lora-3.webp (LoRA parallel path beside frozen weights, Sebastian Raschka)
 - 24_dora_paper.png: https://substack-post-media.s3.amazonaws.com/public/images/a273632c-9434-43d1-9156-fb6d58a1a26e_1600x1137.png (Annotated DoRA figure from Liu et al., 2024, via Sebastian Raschka's LoRA and DoRA from Scratch)
+- 26_llm_alignment_pipeline.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/dpo/1.webp (Three-stage LLM development flow, Sebastian Raschka)
+- 26_rlhf_vs_dpo.png: https://arxiv.org/html/2305.18290v3/figures/diagrams/teaser.png (Figure 1 of Rafailov et al., 2023, RLHF vs DPO)
+- 26_dpo_loss_annotated.webp: https://sebastianraschka.com/images/LLMs-from-scratch-images/dpo/3.webp (Annotated DPO loss equation, Sebastian Raschka)

@@ -61,6 +61,7 @@ Read it from top to bottom and check that:
 - If a notebook needs files from this repo or data, add the Colab setup to the first code cell, as in [notebooks/01_foundations/02_base_llm_eval.ipynb](notebooks/01_foundations/02_base_llm_eval.ipynb). The repo is private, so read the token from the Colab secret `GITHUB_TOKEN` and never write it in a file.
 - `data/` is gitignored, so download any data in the setup. `notebooks/images/` is tracked in git, but images loaded from it don't show in Colab.
 - Pick the device in this order: cuda, mps, cpu.
+- Prioritize explainability and readability in notebook code: keep code easy to follow with clear inline comments on non-obvious steps (shapes, indexing, masks), and never delete existing user comments when editing a cell.
 - Add a `tqdm` progress bar (`from tqdm.auto import tqdm`) to slow loops that show no progress. Leave the existing dataset and dataloader output as it is.
 - Leave training runs to the user, who runs them on Colab's GPU.
 
