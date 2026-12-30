@@ -1,19 +1,19 @@
 """
 Frontier LLM, built from improved_llm.py. It brings together the architecture changes from
-notebooks 11, 12, 13, 14, 16 and 17:
+notebooks 3.1, 3.2, 3.3, 3.4, 3.6 and 3.7:
 
-- Notebook 11: RMSNorm, SwiGLU and QK-norm.
-- Notebook 12: Multi-head latent attention (MLA) with decoupled RoPE, fused projections and a
+- Notebook 3.1: RMSNorm, SwiGLU and QK-norm.
+- Notebook 3.2: Multi-head latent attention (MLA) with decoupled RoPE, fused projections and a
   pre-allocated latent + RoPE-key cache.
-- Notebook 13: Latent Mixture of Experts (top-k routed SwiGLU experts in a smaller latent space,
+- Notebook 3.3: Latent Mixture of Experts (top-k routed SwiGLU experts in a smaller latent space,
   one full-width shared SwiGLU expert, and the Switch load-balancing auxiliary loss), using
   fused batched matmuls with no CPU-GPU syncs.
-- Notebook 14: Hybrid attention stack mixing Gated DeltaProduct linear attention layers with
+- Notebook 3.4: Hybrid attention stack mixing Gated DeltaProduct linear attention layers with
   MLA softmax layers (default 3 linear to 1 softmax). Training uses the chunkwise parallel WY
   form (chunk_size=64); cached generation uses the O(1) recurrent state update.
-- Notebook 16: Manifold-constrained hyper-connections (mHC) wrapping each sublayer with
+- Notebook 3.6: Manifold-constrained hyper-connections (mHC) wrapping each sublayer with
   Sinkhorn-Knopp doubly stochastic stream mixing and fused mix projections.
-- Notebook 17: Gated n-gram embedding lookups (Engram) placed in selected early layers, kept in
+- Notebook 3.7: Gated n-gram embedding lookups (Engram) placed in selected early layers, kept in
   RAM and carrying a tiny token-history buffer so cached generation matches uncached forward passes.
 """
 
@@ -27,7 +27,7 @@ from torch.utils.checkpoint import checkpoint
 from tqdm.auto import tqdm
 
 
-# Default hash coefficients for bigram (n=2) and trigram (n=3) lookup heads (notebook 17)
+# Default hash coefficients for bigram (n=2) and trigram (n=3) lookup heads (notebook 3.7)
 DEFAULT_NGRAM_PRIMES = {
     2: [
         [2654435761, 2246822519],
@@ -45,7 +45,7 @@ DEFAULT_NGRAM_PRIMES = {
 
 
 # ---------------------------------------------------------------------------
-# Attention: MLA with decoupled RoPE + QK-norm (notebooks 11 & 12)
+# Attention: MLA with decoupled RoPE + QK-norm (notebooks 3.1 & 3.2)
 # ---------------------------------------------------------------------------
 
 class MultiHeadLatentAttention(nn.Module):
@@ -84,7 +84,7 @@ class MultiHeadLatentAttention(nn.Module):
         # Fused KV up-projection from latent
         self.kv_up_projection = nn.Linear(latent_dim, 2 * output_dim, bias=qkv_bias)
 
-        # QK-norm (notebook 11) on both the content and position paths
+        # QK-norm (notebook 3.1) on both the content and position paths
         self.q_norm = nn.RMSNorm(self.head_dim)
         self.k_norm = nn.RMSNorm(self.head_dim)
         self.q_rope_norm = nn.RMSNorm(rope_dim)
@@ -172,7 +172,7 @@ class MultiHeadLatentAttention(nn.Module):
 
 
 # ---------------------------------------------------------------------------
-# Linear attention: Gated DeltaProduct with chunkwise parallel training (notebook 14)
+# Linear attention: Gated DeltaProduct with chunkwise parallel training (notebook 3.4)
 # ---------------------------------------------------------------------------
 
 class GatedDeltaProduct(nn.Module):
@@ -337,7 +337,7 @@ def layer_pattern(num_layers, linear_per_softmax):
 
 
 # ---------------------------------------------------------------------------
-# Feed-forward: SwiGLU + Latent MoE with shared expert (notebooks 11 & 13)
+# Feed-forward: SwiGLU + Latent MoE with shared expert (notebooks 3.1 & 3.3)
 # ---------------------------------------------------------------------------
 
 class SwiGLUExpert(nn.Module):
@@ -407,7 +407,7 @@ class LatentMoEFeedForward(nn.Module):
 
 
 # ---------------------------------------------------------------------------
-# Residual stream: Manifold-constrained hyper-connections (notebook 16)
+# Residual stream: Manifold-constrained hyper-connections (notebook 3.6)
 # ---------------------------------------------------------------------------
 
 def sinkhorn(raw, num_iters=10):
@@ -456,7 +456,7 @@ class MHCLayer(nn.Module):
 
 
 # ---------------------------------------------------------------------------
-# Conditional memory: Gated n-gram embeddings / Engram (notebook 17)
+# Conditional memory: Gated n-gram embeddings / Engram (notebook 3.7)
 # ---------------------------------------------------------------------------
 
 def hash_ngrams(token_ids, n, table_size, coeffs):
@@ -726,21 +726,21 @@ FRONTIER_CONFIG = {
     "drop_rate": 0.1,               # Attention dropout
     "residual_drop_rate": 0.1,      # Sublayer residual dropout
     "qkv_bias": False,              # Bias in attention QKV projections
-    # Hybrid attention (notebook 14) + MLA (notebook 12)
+    # Hybrid attention (notebook 3.4) + MLA (notebook 3.2)
     "linear_per_softmax": 3,        # 3 linear layers per 1 softmax layer (set 0 for pure MLA)
     "linear_n_householder": 3,      # 3 = Gated DeltaProduct (1 = Gated DeltaNet)
     "linear_chunk_size": 64,        # Chunk size for parallel WY training
     "mla_latent_dim": 96,           # Compressed KV latent size in softmax layers
     "mla_rope_dim": 32,             # Decoupled RoPE dimension per head
-    # Latent MoE with SwiGLU experts (notebooks 11 & 13)
+    # Latent MoE with SwiGLU experts (notebooks 3.1 & 3.3)
     "moe_n_experts": 8,             # Number of routed experts
     "moe_top_k": 2,                 # Routed experts active per token
     "moe_latent_dim": 128,          # Smaller width inside routed experts
     "moe_expert_hidden_dim": 512,   # Hidden width of each SwiGLU expert
-    # Manifold-constrained hyper-connections (notebook 16)
+    # Manifold-constrained hyper-connections (notebook 3.6)
     "mhc_streams": 4,               # Number of parallel residual streams
     "mhc_sinkhorn_iters": 10,       # Sinkhorn-Knopp iterations (10 converges tightly for 4x4)
-    # Gated n-gram embeddings (notebook 17)
+    # Gated n-gram embeddings (notebook 3.7)
     "ngram_layers": [1],            # 0-indexed block(s) with an n-gram lookup layer
     "ngram_table_size": 4096,       # Rows per hash table
     "ngram_head_dim": 32,           # Vector size per hash head

@@ -31,10 +31,10 @@ Applies to notebook text, the README and other prose.
 
 Use markdown heading levels as below, so sections collapse.
 
-- The first cell is markdown: the numbered title, then the introduction. The number matches the filename.
+- The first cell is markdown: the numbered title, then the introduction. The number matches the filename (`C.NN_` in the filename, `C.N` in the title and prose).
 
   ```markdown
-  # 06 - Improving attention mechanism efficiency
+  # 2.1 - Improving attention mechanism efficiency
   ## Introduction
   ```
 
@@ -57,8 +57,8 @@ Read it from top to bottom and check that:
 ## Notebook code
 
 - Every notebook has to run both locally and in Google Colab.
-- Notebooks live in chapter subfolders under `notebooks/` (`01_foundations/`, `02_efficiency/`, `03_frontier_architecture/`, etc.), keeping global `NN_` numbering and shared images in `notebooks/images/`.
-- If a notebook needs files from this repo or data, add the Colab setup to the first code cell, as in [notebooks/01_foundations/02_base_llm_eval.ipynb](notebooks/01_foundations/02_base_llm_eval.ipynb). The repo is private, so read the token from the Colab secret `GITHUB_TOKEN` and never write it in a file.
+- Notebooks live in chapter subfolders under `notebooks/` (`01_foundations/`, `02_efficiency/`, `03_frontier_architecture/`, etc.), using zero-padded `C.NN_` prefixes in filenames (e.g. `1.01_`, `3.10_`), clean `C.N` numbers in titles and prose (`# 1.1 - ...`, `# 3.10 - ...`), and shared images in `notebooks/images/`.
+- If a notebook needs files from this repo or data, add the Colab setup to the first code cell, as in [notebooks/01_foundations/1.03_base_llm_eval.ipynb](notebooks/01_foundations/1.03_base_llm_eval.ipynb). The repo is private, so read the token from the Colab secret `GITHUB_TOKEN` and never write it in a file.
 - `data/` is gitignored, so download any data in the setup. `notebooks/images/` is tracked in git, but images loaded from it don't show in Colab.
 - Pick the device in this order: cuda, mps, cpu.
 - Prioritize explainability and readability in notebook code: keep code easy to follow with clear inline comments on non-obvious steps (shapes, indexing, masks), and never delete existing user comments when editing a cell.

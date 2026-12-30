@@ -1,6 +1,6 @@
 """
 Improved LLM, built from base_llm.py. It adds a KV cache, fused attention and RoPE. The other
-attention improvements from notebook 06 give no benefit at this model size, but they can be
+attention improvements from notebook 2.1 give no benefit at this model size, but they can be
 applied too.
 
 Changes compared with base_llm.py (marked ADDED / CHANGED in the code):
@@ -18,21 +18,21 @@ Fused attention
   weighted sum. The future_mask buffer and the nn.Dropout in attention are gone.
 - On Apple GPUs (MPS) the call doesn't support dropout, so training there has no attention dropout.
 
-RoPE (rotary position embedding, explained in notebook 00)
+RoPE (rotary position embedding, explained in notebook 1.1)
 - Queries and keys are rotated by an angle that depends on the token's position, so attention
   sees how far apart two tokens are. Values are not rotated.
 - The learned position_embedding is gone. ImprovedLLM adds no position information of its own.
 - New tokens are rotated by their position after the cached ones, and the cache stores rotated keys.
-- With an odd head_dim (765 / 5 = 153 in notebook 03), the last number of each head isn't rotated.
+- With an odd head_dim (765 / 5 = 153 in notebook 1.4), the last number of each head isn't rotated.
 
-Sampling (notebook 04 explains it)
+Sampling (notebook 1.5 explains it)
 - generate_text_sample samples with temperature and top-k instead of always taking the top token,
   which made this small model loop. temperature=0 gives the old greedy behaviour.
 
 Other
 - transformer_blocks is a ModuleList instead of Sequential, so that use_cache can be passed in.
 - ImprovedLLM.forward(return_hidden=True) also returns the vectors that go into the output head.
-  Multi-token prediction (notebook 15) needs them.
+  Multi-token prediction (notebook 3.5) needs them.
 
 The model has no position_embedding.weight, so a base_llm checkpoint doesn't load as it is and
 this model has to be trained from scratch.

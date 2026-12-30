@@ -14,7 +14,7 @@ Local backup of the images that the notebooks load from other sites. The noteboo
 - 13_03_switch_layer.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/03_switch_layer.png
 - 13_05_experts_learning.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/05_experts_learning.png
 - 13_02_moe_block.png: https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/moe/02_moe_block.png
-- 13_molae.png: https://arxiv.org/html/2503.23100v2/imgs/molae.png (the MoLAE figure in notebook 13. notebooks/images/latent_moe.png is a second local copy of the same figure.)
+- 13_molae.png: https://arxiv.org/html/2503.23100v2/imgs/molae.png (the MoLAE figure in notebook 3.3. notebooks/images/latent_moe.png is a second local copy of the same figure.)
 - 14_gated-deltaproduct.webp: https://sebastianraschka.com/images/blog/2026/mistral-5-architecture-notes/gated-deltaproduct.webp
 - 14_gated-deltanet-memory.webp: https://sebastianraschka.com/images/books/llms-from-scratch/ch04-concepts/gated-deltanet-memory.webp
 - 15_mtp_overview.png: https://arxiv.org/html/2404.19737v1/img/main_fig_col.png (Figure 1 of Gloeckle et al., cropped to the top panel and scaled down)
